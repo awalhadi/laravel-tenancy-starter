@@ -17,6 +17,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
 
+            $table->string('gender', 20)->nullable()->comment('Male, Female, Rather not say');
             $table->string('company', 40)->nullable();
             $table->string('designation', 100)->nullable();
 

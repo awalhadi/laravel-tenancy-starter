@@ -1,8 +1,57 @@
 <?php
 
+use App\Http\Controllers\Api\V1\System\Auth\AuthController;
+use App\Http\Controllers\Api\V1\System\Tenant\TenantController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:api');
+//Route::get('/user', function (Request $request) {
+//    return $request->user();
+//})->middleware('auth:api');
+
+Route::prefix('v1')->group(function () {
+    Route::get('unauthorized', function () {
+        return response()->error('Unauthorized.', [], 401);
+    })->name('unauthorized');
+
+    Route::group(['prefix' => 'auth'], function () {
+        Route::post('register', [AuthController::class, 'register']);
+        Route::post('get-verify-token',[AuthController::class,'getVerifyToken']);
+        Route::put('check-email',[AuthController::class, 'checkEmail']);
+        Route::post('login', [AuthController::class, 'login'])->middleware('api.validate');
+        Route::post('login-with-refresh-token', [AuthController::class, 'loginWithRefreshToken'])->middleware('api.validate');
+        Route::post('refresh-token', [AuthController::class, 'refreshToken'])->middleware('api.validate');
+
+        // Forget & reset password
+        Route::post('send-reset-password-link', [AuthController::class, 'sendResetPasswordLink'])->middleware('api.validate');
+        Route::post('reset-password', [AuthController::class, 'resetPassword'])->name('reset.password')->middleware('api.validate');
+        Route::post('onetime-magic-login', [AuthController::class, 'oneTimeMagicLogin'])->name('onetime.magic.login')->middleware('api.validate');
+
+        Route::middleware(['api.validate','auth:api'])->group(function () {
+            Route::get('logout', [AuthController::class, 'logout']);
+            Route::get('auth-user', [AuthController::class, 'authUser']);
+        });
+
+    });
+
+    Route::middleware(['auth:api'])->group(function () {
+
+        /* ------------------------ Tenants ------------------------------ */
+        Route::put('tenants/{id}', [TenantController::class, 'restore']);
+        Route::delete('tenants/{id}/force-delete', [TenantController::class, 'forceDelete']);
+        Route::put('tenants/{id}/update', [TenantController::class, 'update']);
+//        Route::post('tenants/{id}/login', [TenantController::class, 'loginToTenant']);
+        Route::post('tenants/disable',[TenantController::class,'disableTenants']);
+        Route::post('tenants/restore',[TenantController::class,'restoreTenants']);
+        Route::post('tenants/force-delete',[TenantController::class,'forceDeleteTenants']);
+        Route::post('tenants/verify-tenant',[TenantController::class,'verifyTenant']);
+        Route::post('tenants/resend-verification',[TenantController::class,'verifyTenantByEmail']);
+
+        // send forget password mail
+        Route::post('tenants/{id}/forget-password-mail', [TenantController::class, 'forgetPasswordMail']);
+
+        Route::apiResource('tenants', TenantController::class)->only(['index', 'store', 'show', 'destroy']);
+        /* ------------------------------------------------------------- */
+    });
+
+});

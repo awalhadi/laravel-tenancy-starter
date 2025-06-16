@@ -120,7 +120,7 @@ class UserService extends BaseService
 
             // Upload avatar
             if(config('filesystems.default')=='s3') {
-                $path = 'tenant/'. tenant()->id . '/auth-service/' . User::TENANT_FILE_PATH;
+                $path = 'tenant/'. tenant()->id . '/' . User::TENANT_FILE_PATH;
             }else{
                 $path = User::TENANT_FILE_PATH;
             }
@@ -240,7 +240,7 @@ class UserService extends BaseService
         try {
             DB::beginTransaction();
             if(config('filesystems.default')=='s3') {
-                $path = 'tenant/'. tenant()->id . '/auth-service/' . User::TENANT_FILE_PATH;
+                $path = 'tenant/'. tenant()->id . '/' . User::TENANT_FILE_PATH;
             }else{
                 $path = User::TENANT_FILE_PATH;
             }

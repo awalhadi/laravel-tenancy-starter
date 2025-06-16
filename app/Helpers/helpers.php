@@ -32,22 +32,22 @@ if (!function_exists('make2decimal')) {
     }
 }
 
-//if (!function_exists('getDefaultImage')) {
-//    function getDefaultImage($type = 'user_circle')
-//    {
-//        if ($type == 'user_circle') {
-//            return url()->to('/') .'/assets/auth-service/images/default/user_circle.png';
-//        } elseif ($type == 'user_square') {
-//            return url()->to('/') .'/assets/auth-service/images/default/user_square.png';
-//        }elseif($type=='full-logo'){
-//            return url()->to('/') .'/assets/auth-service/images/default/full_logo.png';
-//        }elseif($type=='favicon'){
-//            return url()->to('/') .'/assets/auth-service/images/default/logo-mini.png';
-//        }else {
-//            return url()->to('/') .'/assets/auth-service/images/default/default.png';
-//        }
-//    }
-//}
+if (!function_exists('getDefaultImage')) {
+    function getDefaultImage($type = 'user_circle')
+    {
+        if ($type == 'user_circle') {
+            return url()->to('/') .'/assets/images/default/user_circle.png';
+        } elseif ($type == 'user_square') {
+            return url()->to('/') .'/assets/images/default/user_square.png';
+        }elseif($type=='full-logo'){
+            return url()->to('/') .'/assets/images/default/full_logo.png';
+        }elseif($type=='favicon'){
+            return url()->to('/') .'/assets/images/default/logo-mini.png';
+        }else {
+            return url()->to('/') .'/assets/images/default/default.png';
+        }
+    }
+}
 
 if (!function_exists('getStorageFile')) {
 
@@ -67,7 +67,7 @@ if (!function_exists('getTenantStorageFile')) {
     {
         if(config('filesystems.default')=='s3')
         {
-            $path = 'tenant/'. tenant()->id . '/auth-service/' . $path;
+            $path = 'tenant/'. tenant()->id . '/' . $path;
             return \Storage::disk('s3')->url($path . '/' . $name);
         }
         return asset($path . '/' . $name);
@@ -250,28 +250,28 @@ if (!function_exists('checkToSendEmail')) {
     }
 }
 
-if (!function_exists('getStorageUsage')) {
-
-    function getStorageUsage($tenant_id)
-    {
-        $total_usage = 0;
-        $tenant = app(\App\Services\V1\System\Tenant\TenantService::class)->getWithTrashed($tenant_id);
-
-        if ($tenant) {
-            \Stancl\Tenancy\Facades\Tenancy::initialize($tenant);
-            $total_usage = app(\App\Services\V1\Tenant\StorageUses\StorageUsesService::class)->getFirst();
-
-            return [
-                'total_uses' => formatBytes($total_usage->total_uses),
-                'total_mb' => usesInMb($total_usage->total_uses),
-                'limit' => $total_usage->limit,
-                'percentage' => $total_usage->percentage,
-            ];
-            \Stancl\Tenancy\Facades\Tenancy::end();
-        }
-        return $total_usage;
-    }
-}
+//if (!function_exists('getStorageUsage')) {
+//
+//    function getStorageUsage($tenant_id)
+//    {
+//        $total_usage = 0;
+//        $tenant = app(\App\Services\V1\System\Tenant\TenantService::class)->getWithTrashed($tenant_id);
+//
+//        if ($tenant) {
+//            \Stancl\Tenancy\Facades\Tenancy::initialize($tenant);
+//            $total_usage = app(\App\Services\V1\Tenant\StorageUses\StorageUsesService::class)->getFirst();
+//
+//            return [
+//                'total_uses' => formatBytes($total_usage->total_uses),
+//                'total_mb' => usesInMb($total_usage->total_uses),
+//                'limit' => $total_usage->limit,
+//                'percentage' => $total_usage->percentage,
+//            ];
+//            \Stancl\Tenancy\Facades\Tenancy::end();
+//        }
+//        return $total_usage;
+//    }
+//}
 
 if (!function_exists('logActivity')) {
 
