@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\V1\System\Auth\AuthController;
+use App\Http\Controllers\Api\V1\System\Roles\RolesController;
 use App\Http\Controllers\Api\V1\System\Tenant\TenantController;
+use App\Http\Controllers\Api\V1\System\User\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +37,16 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::middleware(['auth:api'])->group(function () {
+        /* ------------------------ Role & Permission ------------------------------ */
+        Route::get('get-permissions', [RolesController::class, 'getPermissions']);
+        Route::get('get-all-permissions',[RolesController::class, 'getAllPermissions']);
+        Route::apiResource('roles', RolesController::class);
+        /* -------------------------------------------------------------------------- */
+
+        /* ------------------------ Users ------------------------------ */
+        Route::get('all-users', [UserController::class, 'allUsers']);
+        Route::apiResource('users', UserController::class);
+        /* ------------------------------------------------------------- */
 
         /* ------------------------ Tenants ------------------------------ */
         Route::put('tenants/{id}', [TenantController::class, 'restore']);

@@ -60,7 +60,6 @@ class AuthController extends Controller
         // reset otp
         $this->userService->updateOtp(reset: true);
 
-        sleep(8);
         return response()->success(
             __('Login successfully'),
             new AccessTokenResource($response)
