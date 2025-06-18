@@ -89,63 +89,63 @@ class AuthController extends Controller
 
         return response()->success(__('Logged out successfully'));
     }
-
-    /**
-     * @route /api/v1/auth/login-with-refresh-token
-     * @param LoginRequest $request
-     * @return JsonResponse
-     * @throws \Exception
-     * @desc get both access_token and refresh_token
-     */
-    public function loginWithRefreshToken(LoginRequest $request): JsonResponse
-    {
-        $data = $request->validated();
-        $response = $this->authService->accessAndRefreshToken($data['email'], $data['password']);
-
-        // If response failed
-        if (!$response->ok()) {
-            return response()->error(
-                $response->object()->error_description ?? __('Unauthorized'),
-                [],
-                401
-            );
-        }
-
-        return response()->success(
-            __('Login successfully'),
-            new AccessWithRefreshTokenResource($response->json())
-        );
-    }
-
-    /**
-     * @route /api/v1/auth/refresh-token
-     * @param Request $request
-     * @return JsonResponse
-     * @throws \Exception
-     * @desc it returns refresh and access_token
-     */
-    public function refreshToken(Request $request): JsonResponse
-    {
-        $data = $request->validate([
-            'refresh_token' => 'required'
-        ]);
-
-        $response = $this->authService->refreshToken($data['refresh_token']);
-
-        // if response failed
-        if (!$response->ok()) {
-            return response()->error(
-                $response->object()->error_description ?? __('Unauthorized'),
-                [],
-                401
-            );
-        }
-
-        return response()->success(
-            __('Refresh token'),
-            new AccessWithRefreshTokenResource($response->json())
-        );
-    }
+//
+//    /**
+//     * @route /api/v1/auth/login-with-refresh-token
+//     * @param LoginRequest $request
+//     * @return JsonResponse
+//     * @throws \Exception
+//     * @desc get both access_token and refresh_token
+//     */
+//    public function loginWithRefreshToken(LoginRequest $request): JsonResponse
+//    {
+//        $data = $request->validated();
+//        $response = $this->authService->accessAndRefreshToken($data['email'], $data['password']);
+//
+//        // If response failed
+//        if (!$response->ok()) {
+//            return response()->error(
+//                $response->object()->error_description ?? __('Unauthorized'),
+//                [],
+//                401
+//            );
+//        }
+//
+//        return response()->success(
+//            __('Login successfully'),
+//            new AccessWithRefreshTokenResource($response->json())
+//        );
+//    }
+//
+//    /**
+//     * @route /api/v1/auth/refresh-token
+//     * @param Request $request
+//     * @return JsonResponse
+//     * @throws \Exception
+//     * @desc it returns refresh and access_token
+//     */
+//    public function refreshToken(Request $request): JsonResponse
+//    {
+//        $data = $request->validate([
+//            'refresh_token' => 'required'
+//        ]);
+//
+//        $response = $this->authService->refreshToken($data['refresh_token']);
+//
+//        // if response failed
+//        if (!$response->ok()) {
+//            return response()->error(
+//                $response->object()->error_description ?? __('Unauthorized'),
+//                [],
+//                401
+//            );
+//        }
+//
+//        return response()->success(
+//            __('Refresh token'),
+//            new AccessWithRefreshTokenResource($response->json())
+//        );
+//    }
 
     /* -------------------------- Forget and reset password -------------------------- */
 

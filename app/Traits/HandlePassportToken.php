@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Models\User;
 use Laravel\Passport\Bridge\RefreshTokenRepository;
+use Laravel\Passport\Client as OClient;
 use Laravel\Passport\Passport;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -42,60 +43,6 @@ trait HandlePassportToken
     }
 
     /**
-     * @param $usernameOrEmail
-     * @param $password
-     * @param $scope
-     * @return PromiseInterface|Response
-     * @throws \Throwable
-     */
-    public function accessAndRefreshToken($usernameOrEmail, $password, $scope = '')
-    {
-        try {
-            // If password grant client id
-            throw_if(!config('passport.password_grant_client.id'), new \Exception());
-            throw_if(!config('passport.password_grant_client.secret'), new \Exception());
-
-            // Send api request
-            $baseUrl = url('/');
-            return Http::asForm()->post("{$baseUrl}/oauth/token", [
-                'grant_type'    => 'password',
-                'client_id'     => config('passport.password_grant_client.id'),
-                'client_secret' => config('passport.password_grant_client.secret'),
-                'username'      => $usernameOrEmail,
-                'password'      => $password,
-                'scope'         => $scope
-            ]);
-        } catch (\Exception $e) {
-            throw $e;
-        }
-    }
-
-    /**
-     * @param $refresh_token
-     * @return Response
-     * @throws \Throwable
-     */
-    public function refreshToken($refresh_token)
-    {
-        try {
-            // If password grant client id
-            throw_if(!config('passport.password_grant_client.id'), new \Exception());
-            throw_if(!config('passport.password_grant_client.secret'), new \Exception());
-
-            // Send api request
-            $baseUrl = url('/');
-            return Http::post("{$baseUrl}/oauth/token", [
-                'refresh_token' => $refresh_token,
-                'client_id'     => config('passport.password_grant_client.id'),
-                'client_secret' => config('passport.password_grant_client.secret'),
-                'grant_type'    => 'refresh_token'
-            ]);
-        } catch (\Exception $e) {
-            throw $e;
-        }
-    }
-
-    /**
      * @param $user
      * @return bool
      * @throws \Exception
@@ -111,7 +58,7 @@ trait HandlePassportToken
 
             /* -------------------------- revoke refresh token -------------------------- */
             $refreshTokenRepository = app(RefreshTokenRepository::class);
-            $refreshTokenRepository->revokeRefreshTokensByAccessTokenId($token->id);
+            $refreshTokenRepository->revokeRefreshToken($token->id);
 
             return true;
         } catch (\Exception $e) {

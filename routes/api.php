@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\V1\System\ActivityLog\ActivityLogController;
 use App\Http\Controllers\Api\V1\System\Auth\AuthController;
 use App\Http\Controllers\Api\V1\System\Roles\RolesController;
+use App\Http\Controllers\Api\V1\System\Settings\SystemSettingsController;
 use App\Http\Controllers\Api\V1\System\Tenant\TenantController;
 use App\Http\Controllers\Api\V1\System\User\UserController;
 use Illuminate\Http\Request;
@@ -21,8 +23,8 @@ Route::prefix('v1')->group(function () {
         Route::post('get-verify-token',[AuthController::class,'getVerifyToken']);
         Route::put('check-email',[AuthController::class, 'checkEmail']);
         Route::post('login', [AuthController::class, 'login'])->middleware('api.validate');
-        Route::post('login-with-refresh-token', [AuthController::class, 'loginWithRefreshToken'])->middleware('api.validate');
-        Route::post('refresh-token', [AuthController::class, 'refreshToken'])->middleware('api.validate');
+//        Route::post('login-with-refresh-token', [AuthController::class, 'loginWithRefreshToken'])->middleware('api.validate');
+//        Route::post('refresh-token', [AuthController::class, 'refreshToken'])->middleware('api.validate');
 
         // Forget & reset password
         Route::post('send-reset-password-link', [AuthController::class, 'sendResetPasswordLink'])->middleware('api.validate');
@@ -63,6 +65,22 @@ Route::prefix('v1')->group(function () {
         Route::post('tenants/{id}/forget-password-mail', [TenantController::class, 'forgetPasswordMail']);
 
         Route::apiResource('tenants', TenantController::class)->only(['index', 'store', 'show', 'destroy']);
+        /* ------------------------------------------------------------- */
+
+        /* ------------------------ System Settings ------------------------------ */
+
+        Route::post('title', [SystemSettingsController::class,'setApplicationTitle']);
+        Route::get('title',[SystemSettingsController::class,'getApplicationTitle']);
+        /* ------------------------------------------------------------- */
+
+        /* ------------------------ System Settings ------------------------------ */
+        Route::post('email-config', [SystemSettingsController::class,'setApplicationEmail']);
+        Route::get('email-config',[SystemSettingsController::class,'getApplicationEmail']);
+        /* ------------------------------------------------------------- */
+
+
+        /* ------------------------ Activity Log  ------------------------------ */
+        Route::apiResource('activity-log', ActivityLogController::class);
         /* ------------------------------------------------------------- */
     });
 

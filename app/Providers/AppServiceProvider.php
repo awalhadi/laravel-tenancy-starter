@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\ServiceProvider;
 
+
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -36,5 +38,6 @@ class AppServiceProvider extends ServiceProvider
                 'data'    => $data,
             ], $status_code);
         });
+
     }
 }

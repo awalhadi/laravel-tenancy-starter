@@ -87,24 +87,36 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($e instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
                 return response()->json([
                     'status'    => false,
-                    'message'   => 'Resource not found.',
-                    'data'      => [],
+                    'message'   => $e->getMessage() ?:'Resource not found.',
+                    'data'      => [
+                        'error'     => config('app.debug') ? ['error' => $e->getMessage()] : [],
+                        'file'      => $e->getFile() ?: '',
+                        'line'      => $e->getLine() ?: '',
+                    ],
                 ], 404);
             }
 
             if ($e instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
                 return response()->json([
                     'status'    => false,
-                    'message'   => 'Not Found.',
-                    'data'      => [],
+                    'message'   => $e->getMessage() ?:'Not Found.',
+                    'data'      => [
+                        'error'     => config('app.debug') ? ['error' => $e->getMessage()] : [],
+                        'file'      => $e->getFile() ?: '',
+                        'line'      => $e->getLine() ?: '',
+                    ],
                 ], 404);
             }
 
             if ($e instanceof \Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException) {
                 return response()->json([
                     'status'    => false,
-                    'message'   => 'Method Not Allowed.',
-                    'data'      => [],
+                    'message'   => $e->getMessage() ?: 'Method Not Allowed.',
+                    'data'      => [
+                        'error'     => config('app.debug') ? ['error' => $e->getMessage()] : [],
+                        'file'      => $e->getFile() ?: '',
+                        'line'      => $e->getLine() ?: '',
+                    ],
                 ], 405);
             }
 
@@ -126,6 +138,7 @@ return Application::configure(basePath: dirname(__DIR__))
                         'error'     => config('app.debug') ? ['error' => $e->getMessage()] : [],
                         'file'      => $e->getFile(),
                         'line'      => $e->getLine(),
+                        'trace'     => $e->getTraceAsString()
                     ],
                 ], 500);
             }

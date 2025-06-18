@@ -24,9 +24,14 @@ return new class extends Migration
             $table->string('password');
             $table->string('avatar')->nullable();
             $table->string('user_type');
+
+            $table->timestamp('last_login')->nullable();
+            $table->timestamp('first_login')->nullable();
+            $table->timestamp('last_visit')->nullable();
+            $table->boolean('is_first_login')->default(false);
+
             $table->string('status', 20)->default('active'); // Default status set to 'active'
             $table->string('otp')->nullable();
-            $table->boolean('is_first_login')->default(false);
 
             $table->rememberToken();
             $table->timestamps();

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1\System\ActivityLog;
 
 use App\Models\ActivityLog;
 use Carbon\Carbon;
-use App\Helpers\LogActivity;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\System\ActivityLog\ActivityLogResource;

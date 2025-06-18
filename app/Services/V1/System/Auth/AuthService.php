@@ -2,6 +2,7 @@
 
 namespace App\Services\V1\System\Auth;
 
+use App\Mail\System\EmailVerification;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -39,7 +40,6 @@ class AuthService extends BaseService
             $data['user_type'] = $this->model::TENANT_ADMIN;
             $data['password'] = bcrypt($data['password']);
             $data['verification_token'] = Str::random(64);
-
             try {
                DB::beginTransaction();
 
@@ -68,20 +68,9 @@ class AuthService extends BaseService
             $this->handleTenant($tenantData);
             try {
                 DB::beginTransaction();
-                // Login to get access token
-                if (!request()->routeIs('tenants.store')) {
-                    auth()->login($user);
-                    $response = $this->createOnlyToken(auth()->user());
-                }
 
-                //                Create tenant From System admin
-//                if ($create_tenant_from_system_admin) {
-//                    $systemEmailService = app(SystemEmailService::class);
-//
-//                    tenancy()->initialize($user->tenant);
-//                    $systemEmailService->tenantEmailVerification($data);
-//                    tenancy()->end();
-//                }
+//                Create tenant From System admin
+                Mail::to($data['email'])->send(new EmailVerification($data));
 
 
                 DB::commit();
@@ -89,10 +78,6 @@ class AuthService extends BaseService
                 logger('Error 2nd: ', [$e->getMessage()]);
                 DB::rollBack();
                 throw $e;
-            }
-
-            if (!request()->routeIs('tenants.store')) {
-                return $response;
             }
 
             return $user;

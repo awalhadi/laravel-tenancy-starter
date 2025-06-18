@@ -4,7 +4,7 @@ namespace App\Services\V1\Tenant\Auth;
 
 use App\Models\User;
 use App\Services\V1\BaseService;
-use App\Services\V1\Mail\SystemEmailService;
+//use App\Services\V1\Mail\SystemEmailService;
 use App\Traits\HandlePassportToken;
 use App\Utils\GlobalConstant;
 use GuzzleHttp\Promise\PromiseInterface;
