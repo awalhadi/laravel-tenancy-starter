@@ -74,12 +74,13 @@ class RolesController extends Controller
         // Check Permissions
         checkPermission('Add Role');
 
-        logActivity('Add New Role');
+        $role = $this->roleService->storeOrUpdate($request->validated());
 
+        logActivity('Add New Role');
 
         return response()->success(
             __('Role created successfully'),
-            new RoleResource($this->roleService->storeOrUpdate($request->validated())),
+            new RoleResource($role),
             Response::HTTP_CREATED
         );
     }
@@ -95,10 +96,14 @@ class RolesController extends Controller
         // Check Permissions
         checkPermission('Edit Role');
 
+        $roles = $this->roleService->get($id, 'permissions');
+        if (!$roles) {
+            return response()->error(__('Role not found'), Response::HTTP_NOT_FOUND);
+        }
         // Response
         return response()->success(
             __('Role details'),
-            new RoleResource($this->roleService->get($id, 'permissions'))
+            new RoleResource($roles)
         );
     }
 
@@ -115,11 +120,13 @@ class RolesController extends Controller
         // Check Permissions
         checkPermission('Edit Role');
 
+        $role = $this->roleService->storeOrUpdate($request->validated(), $id);
+
         logActivity('Update Role');
 
         return response()->success(
             __('Role updated successfully'),
-            new RoleResource($this->roleService->storeOrUpdate($request->validated(), $id)),
+            new RoleResource($role),
             Response::HTTP_ACCEPTED
         );
     }
@@ -135,10 +142,10 @@ class RolesController extends Controller
         // Check Permissions
         checkPermission('Delete Role');
 
-        logActivity('Delete Role');
-
         // Delete
         $this->roleService->delete($id);
+
+        logActivity('Delete Role');
 
         // Response
         return response()->success(__('Role deleted successfully'));

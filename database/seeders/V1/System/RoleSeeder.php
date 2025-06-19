@@ -18,15 +18,16 @@ class RoleSeeder extends Seeder
     {
         $user = User::where('user_type', 'system_admin')->first();
 
-        $role = Role::query()->updateOrCreate([
+        $role = Role::query()->firstOrCreate([
             'name' => 'Super Admin',
         ]);
 
         $permissions = Permission::where('permission_for', Permission::PERMISSION_FOR_SYSTEM)->get();
 
-        $role->givePermissionTo($permissions);
+        $role->syncPermissions($permissions);
+//        $role->givePermissionTo($permissions);
 
-        $user->syncRoles($role->id);
+        $user->syncRoles($role);
 //        $user->givePermissionTo($permissions);
     }
 }

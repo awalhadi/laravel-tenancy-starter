@@ -87,7 +87,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($e instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
                 return response()->json([
                     'status'    => false,
-                    'message'   => $e->getMessage() ?:'Resource not found.',
+                    'message'   => 'Resource not found.',
                     'data'      => [
                         'error'     => config('app.debug') ? ['error' => $e->getMessage()] : [],
                         'file'      => $e->getFile() ?: '',
@@ -99,7 +99,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($e instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
                 return response()->json([
                     'status'    => false,
-                    'message'   => $e->getMessage() ?:'Not Found.',
+                    'message'   => 'Resource not found.',
                     'data'      => [
                         'error'     => config('app.debug') ? ['error' => $e->getMessage()] : [],
                         'file'      => $e->getFile() ?: '',
@@ -111,7 +111,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($e instanceof \Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException) {
                 return response()->json([
                     'status'    => false,
-                    'message'   => $e->getMessage() ?: 'Method Not Allowed.',
+                    'message'   => 'Method Not Allowed.',
                     'data'      => [
                         'error'     => config('app.debug') ? ['error' => $e->getMessage()] : [],
                         'file'      => $e->getFile() ?: '',

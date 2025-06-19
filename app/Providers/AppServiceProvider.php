@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
         // Response macro's
         Response::macro('success', function ($message, $data = [], $status_code = 200) {
             return response()->json([
-                'success' => true,
+                'status'  => true,
                 'message' => $message,
                 'data'    => $data,
             ], $status_code);
@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
 
         Response::macro('error', function ($message, $data = [], $status_code = 400) {
             return response()->json([
-                'error'   => true,
+                'status'  => false,
                 'message' => $message,
                 'data'    => $data,
             ], $status_code);

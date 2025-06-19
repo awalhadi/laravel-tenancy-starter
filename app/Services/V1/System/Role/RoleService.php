@@ -2,6 +2,7 @@
 
 namespace App\Services\V1\System\Role;
 
+use App\Models\Permission;
 use App\Models\Role;
 use App\Services\V1\BaseService;
 use Illuminate\Http\Response;
@@ -54,7 +55,8 @@ class RoleService extends BaseService
             }
 
             // Assign permission
-            $role->syncPermissions($data['permissions']);
+            $permissions = Permission::whereIn('id', $data['permissions'])->get();
+            $role->syncPermissions($permissions);
 
             DB::commit();
             return $role;

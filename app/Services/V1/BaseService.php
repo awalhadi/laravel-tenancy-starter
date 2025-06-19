@@ -29,7 +29,7 @@ class BaseService
     {
         try {
             if ($id) {
-                return $this->model::with($with)->findOrFail($id);
+                return $this->model::with($with)->find($id);
             } else {
                 return $this->model::with($with)->latest()->get();
             }
