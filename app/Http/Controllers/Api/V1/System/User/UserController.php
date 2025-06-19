@@ -59,10 +59,9 @@ class UserController extends Controller
         // Check Permissions
         checkPermission('Add User');
 
-        logActivity('Create New System User');
-
         // Response
         $user = $this->userService->storeOrUpdate($request->validated());
+        logActivity('Create New System User');
 
         return response()->success(
             __('User created successfully'),
@@ -102,10 +101,9 @@ class UserController extends Controller
         // Check Permissions
         checkPermission('Edit User');
 
-        logActivity('Update System User');
-
         // Response
         $user = $this->userService->storeOrUpdate($request->validated(), $id);
+        logActivity('Update System User');
 
         return response()->success(
             __('User updated successfully'),

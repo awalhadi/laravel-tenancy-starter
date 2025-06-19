@@ -2,6 +2,7 @@
 
 namespace App\Services\V1\System\User;
 
+use App\Models\Role;
 use App\Models\User;
 use App\Services\V1\BaseService;
 use App\Services\V1\Utils\FileUploadService;
@@ -101,7 +102,8 @@ class UserService extends BaseService
 
             // Assign or Update role
             if (isset($data['role'])) {
-                $user->syncRoles($data['role']);
+                $role = Role::findOrFail($data['role']);
+                $user->syncRoles($role);
             }
 
             DB::commit();
