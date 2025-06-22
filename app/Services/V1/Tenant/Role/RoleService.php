@@ -2,6 +2,7 @@
 
 namespace App\Services\V1\Tenant\Role;
 
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Response;
@@ -35,28 +36,26 @@ class RoleService extends BaseService
 
                 // Role update
                 $role->update([
-                    'name' => $data['name'],
-                    'description'=>$data['description']??null
+                    'name'          => $data['name'],
+                    'description'   => $data['description']??null
                 ]);
             } else {
                 // Create
                 $role = $this->model::create([
-                    'name' => $data['name'],
-                    'description'=>$data['description']??null
+                    'name'          => $data['name'],
+                    'description'   => $data['description']??null
                 ]);
 
                 // Create New Role Email Notification
                 if(checkToSendEmail('create_new_role'))
                 {
-                    $systemAdmin=User::where('user_type','admin')->first();
-
+                    $systemAdmin = User::where('user_type','admin')->first();
                 }
             }
 
             // Assign permission
-            $role->syncPermissions($data['permissions']);
-
-
+            $permissions = Permission::whereIn('id', $data['permissions'])->get();
+            $role->syncPermissions($permissions);
 
             DB::commit();
             return $role;
@@ -88,13 +87,15 @@ class RoleService extends BaseService
 
     public function getRoles()
     {
-        $search=Request('search');
-        $query=$this->model->query();
+        $search = Request('search');
+        $query  = $this->model->query();
+
         $query->when(!empty($search),function($q) use ($search){
             $q->where(DB::raw('lower(name)'),'like','%'.strtolower($search).'%')
                 ->orWhere(DB::raw('lower(description)'),'like','%'.strtolower($search).'%');
         });
-        $data=$query->latest()->get();
+
+        $data   = $query->latest()->get();
         return $data;
     }
 }

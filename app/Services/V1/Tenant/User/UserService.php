@@ -2,18 +2,16 @@
 
 namespace App\Services\V1\Tenant\User;
 
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
 use App\Utils\GlobalConstant;
 use Illuminate\Http\Response;
 use App\Services\V1\BaseService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
-//use App\Mail\Tenant\TenantNewUserMail;
 use Illuminate\Database\Eloquent\Model;
-//use App\Services\V1\Mail\TenantEmailService;
 use App\Services\V1\Utils\FileUploadService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Storage;
 
 class UserService extends BaseService
 {
@@ -22,8 +20,9 @@ class UserService extends BaseService
     public function __construct(User $model)
     {
         parent::__construct($model);
-        $this->fileUploadService = app(FileUploadService::class);
-        $this->userInfoService = app(UserInfoService::class);
+
+        $this->fileUploadService    = app(FileUploadService::class);
+        $this->userInfoService      = app(UserInfoService::class);
     }
 
     public function getByColumnName(string $columnName, $value = null, $with = [])
@@ -129,14 +128,13 @@ class UserService extends BaseService
                 $requestAvatar = $data['avatar'];
 
                 // Upload avatar
-                $fileName = $this->fileUploadService->uploadFile($data['avatar'], $path);
+                $fileName       = $this->fileUploadService->uploadFile($data['avatar'], $path);
                 $data['avatar'] = $fileName;
             }
 
             if ($id) {
                 // Find user
-                $user = $this->model::findOrFail($id);
-
+                $user = $this->model::with(['roles'])->findOrFail($id);
                 // unlink old file if exists
                 if (isset($data['avatar']) && $user->avatar){
                     $this->fileUploadService->delete($path.'/'.$user->avatar);
@@ -150,15 +148,12 @@ class UserService extends BaseService
                 if ($user->user_type == $this->model::ADMIN){
                     tenancy()->central(function ($tenant) use ($data, $requestAvatar) {
                         $tenantUser = $tenant->user;
-
-
                         $tenant->update([
-                            'company_name' => $data['company_name'],
-                            'country' => $data['country'],
-                            'state' => $data['state'],
-                            'city' => $data['city']
+                            'company_name'  => $data['company_name'],
+                            'country'       => $data['country'],
+                            'state'         => $data['state'],
+                            'city'          => $data['city']
                         ]);
-
 
                         if ($tenantUser) {
                             if ($requestAvatar){
@@ -175,10 +170,9 @@ class UserService extends BaseService
                 $user = $this->model::create($data);
 
                 // Send New User create
-                if(checkToSendEmail('new_user') && $data['notify_user'] == 1){
+                if(checkToSendEmail('new_user')){
 
                     $login_link = 'https://' . tenant()->id . '.' . env('TENANT_APP_URL') . '/app/login';
-
                     $data['login_link'] = $login_link;
 
 //                    $tenantEmailService=app(TenantEmailService::class);
@@ -188,10 +182,10 @@ class UserService extends BaseService
             }
 
             $this->userInfoService->updateOrCreate($data, $user->id);
-
             // Sync roles
             if (isset($data['role'])){
-                $user->syncRoles($data['role']);
+                $role = Role::where('id', $data['role'])->first();
+                $user->syncRoles($role);
             }
             //get user with password and remember_token
             $user = User::withTrashed()->where('id', $user->id)->first()

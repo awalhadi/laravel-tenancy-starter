@@ -54,8 +54,8 @@ class AuthService extends BaseService
             ->whereNot('user_type', User::CUSTOMER)->first();
         if($loginUser)
         {
-            if($loginUser->user_type == User::ADMIN && request()->path() != 'api/v1/auth-service/auth/register'
-                && request()->path() != 'api/v1/auth-service/register-with-sumo') {
+            if($loginUser->user_type == User::ADMIN && request()->path() != 'api/v1/system/auth/register'
+                && request()->path() != 'api/v1/system/register-with-sumo') {
                 if ($loginUser->email_verified_at == null) {
                     throw new AuthenticationException('Your email is not verified. Please verify your email first.');
                 }
@@ -68,6 +68,7 @@ class AuthService extends BaseService
                     throw new AuthenticationException(trans('auth.failed'));
                 }
             }
+
             // Generate token
             $token = $this->createOnlyToken(auth()->user(), $remember_me);
 
@@ -92,20 +93,6 @@ class AuthService extends BaseService
 
         throw new AuthenticationException(trans('auth.failed'));
     }
-
-    /**
-     * @param $data
-     * @return PromiseInterface|Response
-     * @throws \Throwable
-     */
-    public function getAccessAndRefreshToken($data)
-    {
-        $accessAndRefreshToken = $this->accessAndRefreshToken($data['email'], $data['password']);
-
-        return $accessAndRefreshToken;
-    }
-
-
 
     /**
      * @return null

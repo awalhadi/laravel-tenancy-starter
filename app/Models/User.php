@@ -71,6 +71,16 @@ class User extends Authenticatable
         return $this->hasOne(Tenant::class, 'user_id');
     }
 
+    /**
+     * User other info
+     *
+     * @return HasOne
+     */
+    public function user_info(): HasOne
+    {
+        return $this->hasOne(UserInfo::class, 'user_id');
+    }
+
     //addressable relation
     /**
      * Get the addressable model for the user.

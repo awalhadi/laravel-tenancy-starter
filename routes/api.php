@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 //    return $request->user();
 //})->middleware('auth:api');
 
-Route::prefix('v1')->group(function () {
+Route::prefix('v1/system')->group(function () {
     Route::get('unauthorized', function () {
         return response()->error('Unauthorized.', [], 401);
     })->name('unauthorized');

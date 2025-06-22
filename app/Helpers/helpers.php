@@ -5,7 +5,7 @@ use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Str;
 use Illuminate\Http\Response;
-use App\Models\V1\System\Setting;
+use App\Models\System\Setting;
 use Illuminate\Support\Facades\Log;
 
 if (!function_exists('date_range_dates')) {

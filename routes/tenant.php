@@ -2,10 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\Tenant\Common\CityController;
+use App\Http\Controllers\Api\V1\Tenant\Common\CountryController;
+use App\Http\Controllers\Api\V1\Tenant\Common\StateController;
+use App\Http\Controllers\Api\V1\Tenant\Customer\CustomerController;
+use App\Http\Controllers\Api\V1\Tenant\Roles\RolesController;
+use App\Http\Controllers\Api\V1\Tenant\User\UserController;
 use App\Http\Middleware\CheckForDisabledMode;
+use App\Http\Middleware\Tenant\SetEmailSettingsMiddleware;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
+use App\Http\Controllers\Api\V1\Tenant\Auth\AuthController;
 
 //Tenant API Routes
 Route::middleware([
@@ -17,12 +25,74 @@ Route::middleware([
 //    SetEmailSettingsMiddleware::class,
     CheckForDisabledMode::class,
 ])->group(function () {
-    Route::prefix('api/v1')->group(function () {
+
+    Route::prefix('api/v1/tenant-service')->group(function () {
 
         Route::get('/', function () {
             return 'This is your multi-tenant application. The id of the current tenant is ' . tenant('id');
         });
+        /* ------------------------ Common Utils ----------------------- */
+        Route::get('countries', CountryController::class)->withoutMiddleware(['api.validate']);
+        Route::get('states', StateController::class)->withoutMiddleware(['api.validate']);
+        Route::get('cities', CityController::class)->withoutMiddleware(['api.validate']);
+        /* ------------------------------------------------------------- */
 
+        /* ------------------------ Authentication ----------------------- */
+        Route::group(['prefix' => 'auth'], function () {
+            Route::post('login', [AuthController::class, 'login']);
+
+            // Update Fist Login
+            Route::post('update-fist-login', [AuthController::class, 'updateFirstLogin']);
+
+            // Forget & reset password
+            Route::post('send-reset-password-link', [AuthController::class, 'sendResetPasswordLink']);
+            Route::post('reset-password', [AuthController::class, 'resetPassword'])->name('reset.password');
+            Route::post('onetime-magic-login', [AuthController::class, 'oneTimeMagicLogin'])->name('onetime.magic.login');
+
+            Route::group(['middleware' => 'auth:api'], function () {
+                Route::get('logout', [AuthController::class, 'logout']);
+                Route::get('auth-user', [AuthController::class, 'authUser']);
+                Route::get('email/resend', [AuthController::class, 'resend'])->name('verification.resend');
+            });
+            //            email/verify
+            Route::get('process-email-verification', [AuthController::class, 'verify'])->name('verification.verify');
+        });
+
+        Route::get('unauthorized', function () {
+            return response()->error('Unauthorized.', [], 401);
+        })->name('unauthorized');
+        /* -------------------------------------------------------------------------- */
+
+        Route::group(['middleware' => 'auth:api'], function () {
+            /* ------------------------ Role & Permission ------------------------------ */
+            Route::get('get-permissions', [RolesController::class, 'getPermissions']);
+            Route::apiResource('roles', RolesController::class);
+            /* -------------------------------------------------------------------------- */
+
+            /* ------------------------ Users ------------------------------ */
+            Route::get('/users/all', [UserController::class, 'all']);
+            Route::get('/users/trashed', [UserController::class, 'getAllTrashed']);
+            Route::put('/users/trashed/{ids}/restore', [UserController::class, 'restore']);
+            Route::delete('/users/trashed/{ids}/force-delete', [UserController::class, 'forceDelete']);
+            Route::apiResource('users', UserController::class);
+            /* ------------------------------------------------------------- */
+
+
+            /* ------------------------ Customers ------------------------------ */
+            Route::get('/customers/all', [CustomerController::class, 'all']);
+            Route::get('/customers/total', [CustomerController::class, 'total']);
+            Route::get('/customers/trashed', [CustomerController::class, 'getAllTrashed']);
+            Route::put('/customers/trashed/{ids}/restore', [CustomerController::class, 'restore']);
+            Route::delete('/customers/trashed/{ids}/force-delete', [CustomerController::class, 'forceDelete']);
+
+            // download csv/excel
+            Route::post('/customers/{type}/download', [CustomerController::class, 'downloadCsvExcel']);
+
+            Route::apiResource('customers', CustomerController::class);
+            /* ------------------------------------------------------------- */
+
+
+        });
 
 
     });
