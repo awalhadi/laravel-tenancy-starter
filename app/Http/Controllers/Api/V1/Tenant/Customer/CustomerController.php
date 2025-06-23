@@ -26,7 +26,6 @@ class CustomerController extends Controller
     {
         // Check Permissions
         checkPermission('List Customer');
-
         // Response
         return response()->success(
             __('Customers list'),

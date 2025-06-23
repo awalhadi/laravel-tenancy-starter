@@ -133,8 +133,19 @@ if (!function_exists('strs_contain')) {
 if (!function_exists('checkPermission')) {
     function checkPermission(string|array $permissions)
     {
-        abort_if(!auth()->user()->can($permissions), Response::HTTP_FORBIDDEN, "User does not have the right permissions.");
+        $userPermissions = auth()->user()->permissions->pluck('name')->toArray();
+        $hasPermission = is_array($permissions)
+            ? !empty(array_intersect($permissions, $userPermissions))
+            : in_array($permissions, $userPermissions);
+
+        abort_if(!$hasPermission, Response::HTTP_FORBIDDEN, "User does not have the right permissions.");
     }
+//    function checkPermission(string|array $permissions)
+//    {
+//        dd([$permissions, auth()->user()->can($permissions)]);
+//
+//        abort_if(!auth()->user()->can($permissions), Response::HTTP_FORBIDDEN, "User does not have the right permissions.");
+//    }
 }
 
 if (!function_exists('checkPermissionBool')) {

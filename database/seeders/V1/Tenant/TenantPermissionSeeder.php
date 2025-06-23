@@ -20,7 +20,7 @@ class TenantPermissionSeeder extends Seeder
     public function run()
     {
         $tenant_permissions = app(PermissionService::class)->getTenantPermissions('childs');
-        $userTenants=app(UserService::class)->getAllTenants();
+        $userTenants        = app(UserService::class)->getAllTenants();
 
         foreach ($userTenants as $key=>$user){
 //            try {
@@ -31,18 +31,18 @@ class TenantPermissionSeeder extends Seeder
 
                         foreach ($tenant_permissions as $tenant_permission) {
 
-                            $parent=Permission::updateOrCreate([
-                                'name'=>$tenant_permission->name,
-                                'guard_name'=>'web'
+                            $parent = Permission::updateOrCreate([
+                                'name'                  => $tenant_permission->name,
+                                'guard_name'            => 'web'
                             ]);
 
                             foreach ($tenant_permission->childs as $child) {
                                     Permission::updateOrCreate([
-                                        'name' =>$child->name,
-                                        'guard_name'=>'web'
+                                        'name'          => $child->name,
+                                        'guard_name'    => 'web'
                                     ], [
-                                        'parent_id'=>$parent->id,
-                                        'name'=>$child->name
+                                        'parent_id'     => $parent->id,
+                                        'name'          => $child->name
                                     ]);
                             }
                         }
@@ -51,17 +51,18 @@ class TenantPermissionSeeder extends Seeder
                     }
 
                     // Assign permissions to admin
-                    $permissions = Permission::pluck('id');
-                    $adminUser=User::where('user_type','admin')->first();
+                    $permissions    = Permission::get();
+                    $adminUser      = User::where('user_type','admin')->first();
+
                     if(!$adminUser){
                         continue;
                     }
+
                     // Remove Existing permission
                     $adminUser->syncPermissions([]);
                     $adminUser->givePermissionTo($permissions);
 
                     tenancy()->end();
-
 
                 }
 //            }catch (\Exception $e)

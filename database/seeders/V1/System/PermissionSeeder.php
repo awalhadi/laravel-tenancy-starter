@@ -54,6 +54,16 @@ class PermissionSeeder extends Seeder
                 'Restore User',
                 'Force Delete User',
             ],
+            "Customer Management" => [
+                'Add Customer',
+                'Edit Customer',
+                'Show Customer',
+                'List Customer',
+                'Delete Customer',
+                'Trashed Customer',
+                'Restore Customer',
+                'Force Delete Customer',
+            ],
 
             "Settings" => [
                 'Update Settings',
@@ -72,28 +82,28 @@ class PermissionSeeder extends Seeder
         foreach ($tenantPermissionGroups as $key => $tenantPermissions) {
 
             $getParentTenant = Permission::updateOrCreate([
-                    'name' =>$key
+                    'name'              => $key
             ], [
-                    'permission_for' => Permission::PERMISSION_FOR_TENANT,
-                    'guard_name' => Permission::PERMISSION_FOR_TENANT,
-                    'name' => $key,
+                    'permission_for'    => Permission::PERMISSION_FOR_TENANT,
+                    'guard_name'        => Permission::PERMISSION_FOR_TENANT,
+                    'name'              => $key,
             ]);
 
             foreach ($tenantPermissions as $tenantPermission){
 
                 Permission::updateOrCreate([
-                    'parent_id'=>$getParentTenant->id,
-                    'name'=>$tenantPermission
+                    'parent_id'         => $getParentTenant->id,
+                    'name'              => $tenantPermission
                 ],[
-                        'permission_for' => Permission::PERMISSION_FOR_TENANT,
-                        'guard_name'     => Permission::PERMISSION_FOR_TENANT,
-                        'parent_id'      => $getParentTenant->id,
+                    'permission_for'    => Permission::PERMISSION_FOR_TENANT,
+                    'guard_name'        => Permission::PERMISSION_FOR_TENANT,
+                    'parent_id'         => $getParentTenant->id,
                 ]);
             }
         }
 
         // Permissions for system
-        $permissionsGroups = [
+        $systemPermissionsGroups = [
              [
                  'parent_name' => 'Dashboard',
                  'permissions' => [
@@ -181,7 +191,7 @@ class PermissionSeeder extends Seeder
             ],
         ];
 
-        foreach ($permissionsGroups as $permissionsGroup) {
+        foreach ($systemPermissionsGroups as $permissionsGroup) {
             $getPermissionParent=Permission::where(['name'=>$permissionsGroup['parent_name'],'parent_id'=>null,'permission_for'=>Permission::PERMISSION_FOR_SYSTEM])->first();
 
             if($getPermissionParent)
@@ -199,7 +209,7 @@ class PermissionSeeder extends Seeder
 
 
             foreach ($permissionsGroup['permissions'] as $permission) {
-                $getTenantPermissionChild=Permission::where(['parent_id'=>$getPermissionParent->id,'name'=>$permission,'permission_for'=>Permission::PERMISSION_FOR_SYSTEM])->first();
+                $getTenantPermissionChild = Permission::where(['parent_id'=>$getPermissionParent->id,'name'=>$permission,'permission_for'=>Permission::PERMISSION_FOR_SYSTEM])->first();
 
 
                 if($getTenantPermissionChild)
@@ -222,10 +232,10 @@ class PermissionSeeder extends Seeder
 
 
         // give all permissions to landlord admin
-        $permissions = Permission::where('guard_name', 'web')->pluck('id');
+        $permissions    = Permission::where('guard_name', 'web')->get();
 
 //        dd($permissions);
-        $adminUser=User::where('user_type',User::SYSTEM_ADMIN)->first();
+        $adminUser      = User::where('user_type',User::SYSTEM_ADMIN)->first();
 
         if($adminUser){
             // Remove Existing permission
