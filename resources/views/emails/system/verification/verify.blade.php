@@ -55,7 +55,7 @@
        margin-bottom: 2px;">QuickBite Team</p>
         </td>
     </tr>
-    @include('email.partials.footer')
+    @include('emails.partials.footer')
 </table>
 </body>
 </html>

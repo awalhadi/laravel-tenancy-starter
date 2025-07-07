@@ -21,15 +21,15 @@ class DatabaseSeeder extends Seeder
             //            CountrySeeder::class,
         } else { //Seeders for System
             $this->call([
-//                UserSeeder::class,
+               UserSeeder::class,
                 PermissionSeeder::class,
                 // When Permission Update then enable this
                 TenantPermissionSeeder::class,
 
                 RoleSeeder::class,
-//                CountrySeeder::class,
-//                StateSeeder::class,
-//                CitySeeder::class,
+               CountrySeeder::class,
+               StateSeeder::class,
+               CitySeeder::class,
             ]);
         }
     }
