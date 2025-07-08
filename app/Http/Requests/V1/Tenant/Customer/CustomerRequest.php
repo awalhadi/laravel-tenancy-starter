@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\V1\Tenant\Customer;
 
-use App\Models\V1\User;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
