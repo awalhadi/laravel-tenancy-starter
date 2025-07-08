@@ -34,6 +34,7 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): JsonResponse
     {
+      
         $response = $this->authService->login($request->validated());
 
         $this->userService->updateOtp(reset: true);

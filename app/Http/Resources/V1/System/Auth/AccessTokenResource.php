@@ -19,13 +19,14 @@ class AccessTokenResource extends JsonResource
      */
     public function toArray($request)
     {
+
         $data = [
             'access_token' => $this['access_token'],
             'token_type'   => $this['token_type'],
             'expires_in'   => $this['expires_in'],
             'user'         => new UserResource(auth()->user())
         ];
-
+       
         if(auth()->user()->user_type === User::TENANT_ADMIN && auth()->user()->tenant->id) {
             $data['redirect_to'] = 'http://'.auth()->user()->tenant->id.'.'.env('TENANT_APP_URL');
 

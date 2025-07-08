@@ -21,6 +21,7 @@ class UserResource extends JsonResource
      */
     public function toArray($request)
     {
+
         $data = [
             'id'          => $this->id,
             'name'        => $this->first_name . ' ' . $this->last_name,
@@ -31,7 +32,7 @@ class UserResource extends JsonResource
             'avatar'      => $this->avatar ? getTenantStorageFile(User::TENANT_FILE_PATH, $this->avatar) : getDefaultImage(),
             'status'      => $this->status,
             'is_first_login'=>$this->is_first_login,
-            'user_type'   => $this->user_type,
+            'user_type'   => $this->user_type??'kkk',
 
             'created_at'  => Carbon::parse($this->created_at)->format('Y-m-d H:i:s'),
             'updated_at'  => Carbon::parse($this->updated_at)->format('Y-m-d H:i:s'),

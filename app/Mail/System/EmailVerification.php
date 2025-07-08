@@ -43,7 +43,7 @@ class EmailVerification extends Mailable
     public function content()
     {
         return new Content(
-            view: 'email.system.verification.verify',
+            view: 'emails.system.verification.verify',
             with: ['data' => $this->data]
         );
     }

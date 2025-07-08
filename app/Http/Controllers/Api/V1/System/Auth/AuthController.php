@@ -34,16 +34,26 @@ class AuthController extends Controller
      * @return JsonResponse
      * @throws \Exception
      */
-    public function register(RegisterRequest $request): JsonResponse
-    {
+ public function register(RegisterRequest $request): JsonResponse
+{
+    try {
         $response = $this->authService->register($request->validated());
 
         return response()->success(
             __('User registered successfully'),
-            new AccessTokenResource($response),
+            new UserResource($response),
             Response::HTTP_CREATED
         );
+    } catch (\Exception $e) {
+
+        return response()->error(
+            __('Something went wrong.'),
+            ['exception' => $e->getMessage()],
+            Response::HTTP_INTERNAL_SERVER_ERROR
+        );
     }
+}
+
 
 
     /**
