@@ -82,7 +82,7 @@ class CustomerController extends Controller
         checkPermission('Show Customer');
 
         // Response
-        $customer = $this->customerService->get($id, ['user_info','customer_channel']);
+        $customer = $this->customerService->get($id, ['user_info']);
 
         return response()->success(
             __('Customer details'),
@@ -182,7 +182,7 @@ class CustomerController extends Controller
     public function downloadCsvExcel($type)
     {
         // Check Permissions
-        checkPermission('Export Warehouse');
+//        checkPermission('Export Customer');
 
         $records = $this->customerService->getAll();
 

@@ -74,7 +74,14 @@ class CustomerService extends BaseService
         return $query->paginate($limit);
     }
 
-    public function getUserTrashedPaginateData(array|string $with = [], string $status = null)
+    public function getAll()
+    {
+        return $this->model::query()
+            ->where('user_type', User::CUSTOMER)
+            ->latest()->get();
+    }
+
+    public function getTrashCustomerList(array|string $with = [], string $status = null)
     {
         $search=Request('search');
 
@@ -104,9 +111,9 @@ class CustomerService extends BaseService
         return $query->paginate($limit);
     }
 
-    public function getTotalUsers()
+    public function getTotalCustomers()
     {
-        return $this->model::where('user_type', User::USER)->withTrashed()->pluck('id')->count();
+        return $this->model::where('user_type', User::CUSTOMER)->withTrashed()->pluck('id')->count();
     }
 
     /**
