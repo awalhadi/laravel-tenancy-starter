@@ -69,8 +69,8 @@ Route::prefix('v1/system')->group(function () {
 
         /* ------------------------ System Settings ------------------------------ */
 
-        Route::post('title', [SystemSettingsController::class,'setApplicationTitle']);
-        Route::get('title',[SystemSettingsController::class,'getApplicationTitle']);
+        Route::post('general-setting', [SystemSettingsController::class,'setApplicationGeneralSetting']);
+        Route::get('general-setting',[SystemSettingsController::class,'getApplicationGeneralSetting']);
         /* ------------------------------------------------------------- */
 
         /* ------------------------ System Settings ------------------------------ */

@@ -15,7 +15,7 @@ class SystemSettingsController extends Controller
     }
 
 
-    public function setApplicationTitle(Request $request)
+    public function setApplicationGeneralSetting(Request $request)
     {
         // Check Permissions
         checkPermission('General Setting');
@@ -26,11 +26,23 @@ class SystemSettingsController extends Controller
             'system_logo'                   => 'nullable|image|mimes:jpeg,png,jpg,svg',
             'short_logo'                    => 'nullable|image|mimes:jpeg,png,jpg,svg',
             'favicon'                       => 'nullable|image|mimes:jpeg,png,jpg,svg',
+
+            'tagline'                       => 'nullable|string|max:250',
+            'business_category'             => 'nullable|string|max:250',
+            'description'                   => 'nullable|string|max:250',
+            'address'                       => 'nullable|string|max:250',
+            'operating_hours'               => 'nullable|string|max:250',
+            'city'                          => 'nullable|string|max:40',
+            'zip_code'                      => 'nullable|string|max:10',
+            'phone'                         => 'nullable|string|max:25|regex:/^([0-9\s\-\+\(\)]*)$/',
+            'email'                         => 'nullable|email|max:70',
+            'enable_reservation'            => 'nullable|boolean',
+
         ]);
 
         logActivity('Set System Settings');
 
-        $response = $this->systemSettings->addTitle($data);
+        $response = $this->systemSettings->addGeneralSetting($data);
         if ($response) {
             return response()->success(__('Settings Updated Successfully'), $response);
         } else {
@@ -38,13 +50,13 @@ class SystemSettingsController extends Controller
         }
     }
 
-    public function getApplicationTitle()
+    public function getApplicationGeneralSetting()
     {
-        $response = $this->systemSettings->getItem('title');
+        $response = $this->systemSettings->getItem('general_setting');
         if ($response) {
-            return response()->success(__('Show Title'), $response);
+            return response()->success(__('Show General Setting'), $response);
         }else{
-            return response()->success(__('Show Title'), []);
+            return response()->success(__('Show General Setting'), []);
         }
 
     }

@@ -27,7 +27,7 @@ class CustomerRequest extends FormRequest
     {
         $rules = [
             'first_name'            => ['required', 'string', 'max:100'],
-            'last_name'             => ['required', 'string', 'max:100'],
+            'last_name'             => ['nullable', 'string', 'max:100'],
             'email'                 => ['nullable', 'string', 'email', 'max:255',
                                         Rule::unique('users')->ignore($this->customer)
             ],

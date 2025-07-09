@@ -14,12 +14,12 @@ class SystemSettingsService extends BaseService
         $this->fileUploadService = $fileUploadService;
     }
 
-    public function addTitle($data)
+    public function addGeneralSetting($data)
     {
-        $get_title = $this->model::where('key', 'title')->first();
+        $get_general_setting = $this->model::where('key', 'general_setting')->first();
 
-        if ($get_title) {
-            $title = $get_title->value;
+        if ($get_general_setting) {
+            $title = $get_general_setting->value;
 
             // Banner Image
             if (isset($data['banner'])) {
@@ -56,10 +56,22 @@ class SystemSettingsService extends BaseService
                 'favicon'               => $favicon_name ?? $title->favicon,
                 'favicon_url'           => isset($favicon_name) ? env('APP_URL') . '/storage/' . Setting::SETTINGS_FILE_PATH . '/' . $favicon_name : env('APP_URL') . '/storage/' . Setting::SETTINGS_FILE_PATH . '/' . $title->favicon,
 
+                'tagline'               => $data['tagline'] ?? $title->tagline ?? '',
+                'business_category'     => $data['business_category'] ?? $title->business_category ?? '',
+                'description'           => $data['description'] ?? $title->description ?? '',
+                'address'               => $data['address'] ?? $title->address ?? '',
+                'operating_hours'       => $data['operating_hours'] ?? $title->operating_hours ?? '',
+                'city'                  => $data['city'] ?? $title->city ?? '',
+                'zip_code'              => $data['zip_code'] ?? $title->zip_code ?? '',
+                'phone'                 => $data['phone'] ?? $title->phone ?? '',
+                'email'                 => $data['email'] ?? $title->email ?? '',
+                'enable_reservation'    => $data['enable_reservation'] ?? $title->enable_reservation ?? '',
+
+
             ];
 
-            $response = tap($get_title)->update([
-                'key'   => 'title',
+            $response = tap($get_general_setting)->update([
+                'key'   => 'general_setting',
                 'value' => $value,
             ]);
         } else {
@@ -90,10 +102,21 @@ class SystemSettingsService extends BaseService
                 'short_logo_url'                    => isset($short_logo_name) ? env('APP_URL') . '/storage/' . Setting::SETTINGS_FILE_PATH . '/' . $short_logo_name : '',
                 'favicon_url'                       => isset($favicon_name) ? env('APP_URL') . '/storage/' . Setting::SETTINGS_FILE_PATH . '/' . $favicon_name : '',
 
+                'tagline'                         => $data['tagline'] ?? '',
+                'business_category'               => $data['business_category'] ?? '',
+                'description'                     => $data['description'] ?? '',
+                'address'                         => $data['address'] ?? '',
+                'operating_hours'                 => $data['operating_hours'] ?? '',
+                'city'                            => $data['city'] ?? '',
+                'zip_code'                        => $data['zip_code'] ?? '',
+                'phone'                           => $data['phone'] ?? '',
+                'email'                           => $data['email'] ?? '',
+                'enable_reservation'              => $data['enable_reservation'] ?? false,
+
             ];
 
             $response = $this->model->create([
-                'key'   => 'title',
+                'key'   => 'general_setting',
                 'value' => $value,
             ]);
         }
