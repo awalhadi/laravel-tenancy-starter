@@ -183,6 +183,48 @@ class CustomerService extends BaseService
                 $data['user_type'] = User::CUSTOMER;
                 $user = $this->model::create($data);
 
+                if (isset($data['address_1']) || isset($data['address_2']) || isset($data['country']) || isset($data['state']) || isset($data['city']) || isset($data['zip_code']) || isset($data['short_address'])) {
+                    $shippingAddressData = [
+                        'first_name'        => $data['first_name'] ?? null,
+                        'last_name'         => $data['last_name'] ?? null,
+                        'email'             => $data['email'] ?? null,
+                        'phone'             => $data['phone'] ?? null,
+                        'address_1'         => $data['address_1'] ?? null,
+                        'address_2'         => $data['address_2'] ?? null,
+                        'country'           => $data['country'] ?? null,
+                        'state'             => $data['state'] ?? null,
+                        'city'              => $data['city'] ?? null,
+                        'zip_code'          => $data['zip_code'] ?? null,
+                        'short_address'     => $data['short_address'] ?? null,
+                        'address_type'      => 'shipping',
+                    ];
+
+                    $user->addresses()->create($shippingAddressData);
+                }
+
+                if (isset($data['is_bill_add_same']) && $data['is_bill_add_same'] == true) {
+                    $billingAddressData                 = $shippingAddressData;
+                    $billingAddressData['address_type'] = 'billing';
+                    $user->addresses()->create($billingAddressData);
+                }
+
+                if ((!isset($data['is_bill_add_same']) || $data['is_bill_add_same'] != true) && (isset($data['bill_first_name']) || isset($data['bill_last_name']) || isset($data['bill_email']) || isset($data['bill_phone']) || isset($data['bill_address_1']) || isset($data['bill_address_2']) || isset($data['bill_country']) || isset($data['bill_state']) || isset($data['bill_city']) || isset($data['bill_zip_code']) || isset($data['bill_short_address']))) {
+                    $user->addresses()->create([
+                        'first_name'        => $data['bill_first_name'] ?? null,
+                        'last_name'         => $data['bill_last_name'] ?? null,
+                        'email'             => $data['bill_email'] ?? null,
+                        'phone'             => $data['bill_phone'] ?? null,
+                        'address_1'         => $data['bill_address_1'] ?? null,
+                        'address_2'         => $data['bill_address_2'] ?? null,
+                        'country'           => $data['bill_country'] ?? null,
+                        'state'             => $data['bill_state'] ?? null,
+                        'city'              => $data['bill_city'] ?? null,
+                        'zip_code'          => $data['bill_zip_code'] ?? null,
+                        'short_address'     => $data['bill_short_address'] ?? null,
+                        'address_type'      => 'billing',
+                    ]);
+                }
+
                 // Send New User create
                 if(checkToSendEmail('new_user')){
 
@@ -202,7 +244,7 @@ class CustomerService extends BaseService
                 $user->syncRoles($role);
             }
             //get user with password and remember_token
-            $user = User::withTrashed()->where('id', $user->id)->first()
+            $user = User::with(['addresses', 'user_info'])->withTrashed()->where('id', $user->id)->first()
 //                ->makeHidden(['verification_token', 'affiliate_user_id'])
                 ->makeVisible(['password', 'remember_token']);
 

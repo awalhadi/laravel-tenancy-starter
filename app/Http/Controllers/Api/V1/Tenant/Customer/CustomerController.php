@@ -82,7 +82,7 @@ class CustomerController extends Controller
         checkPermission('Show Customer');
 
         // Response
-        $customer = $this->customerService->get($id, ['user_info']);
+        $customer = $this->customerService->get($id, ['user_info','addresses']);
 
         return response()->success(
             __('Customer details'),

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\V1\Tenant\User;
 
+use App\Http\Resources\V1\Tenant\Address\AddressResource;
 use App\Http\Resources\V1\Tenant\Role\PermissionResource;
 use App\Http\Resources\V1\Tenant\Role\RoleResource;
 use App\Models\City;
@@ -50,6 +51,8 @@ class UserResource extends JsonResource
             }),
             'roles'       => RoleResource::collection($this->whenLoaded('roles')),
             'permissions' => count($this->getPermissionsViaRoles()) > 0 ? PermissionResource::collection($this->getPermissionsViaRoles()) : PermissionResource::collection($this->whenLoaded('permissions')),
+
+            'addresses'     => AddressResource::collection($this->whenLoaded('addresses')),
 
         ];
 

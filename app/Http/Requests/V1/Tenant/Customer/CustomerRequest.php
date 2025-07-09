@@ -60,9 +60,6 @@ class CustomerRequest extends FormRequest
             'bill_city'             => ['nullable', 'string', 'max:40'],
             'bill_zip_code'         => ['nullable', 'string', 'max:20'],
             'bill_short_address'    => ['nullable', 'string', 'max:250'],
-
-            'is_woocommerce_customer' => ['nullable', 'boolean'],
-//            'is_shopify_customer'     => ['nullable', 'boolean'],
         ];
 
         // Password update rules
