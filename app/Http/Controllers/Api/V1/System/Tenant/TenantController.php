@@ -120,7 +120,7 @@ class TenantController extends Controller
         // Response
         return response()->success(
             __('Tenant show'),
-            new TenantResource($this->tenantService->get($id, ['domains', 'user','user.force_plan']))
+            new TenantResource($this->tenantService->get($id, ['domains', 'user']))
         );
     }
 
@@ -254,6 +254,10 @@ class TenantController extends Controller
     public function forceDeleteTenants(Request $request)
     {
         $ids = $request->ids;
+
+        if(!is_array($ids) || empty($ids)) {
+            return response()->error(__('Invalid IDs provided'), [], 422);
+        }
 
         foreach ($ids as $id) {
             if($request->action == 'force_delete') {
