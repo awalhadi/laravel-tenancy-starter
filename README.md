@@ -43,6 +43,7 @@
 
 8. **Create a personal access client for Passport**
    ```bash
+   php artisan passport:keys
    php artisan passport:client --personal
    ```
 
