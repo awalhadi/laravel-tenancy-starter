@@ -145,10 +145,6 @@ QUEUE_CONNECTION=database
 
 - **Multi-Tenancy**: Isolated tenant databases using `stancl/tenancy`
 - **API-First**: RESTful API with Laravel Passport OAuth
-- **Role-Based Access**: Spatie Laravel Permission integration
-- **Activity Logging**: Comprehensive audit trails
-- **File Management**: Secure file upload and storage
-- **Email System**: Template-based email notifications
 
 ---
 
