@@ -11,6 +11,7 @@ class Setting extends Model
 
     const BANNER_UPLOAD = 'banner';
     const SETTINGS_FILE_PATH = 'settings';
+    
 
     const SETTING_KEYS = [
         'general-settings',

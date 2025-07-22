@@ -78,6 +78,11 @@ Route::prefix('v1/system')->group(function () {
         Route::get('email-config',[SystemSettingsController::class,'getApplicationEmail']);
         /* ------------------------------------------------------------- */
 
+        /* ------------------------ System payment config  ------------------------------ */
+        Route::post('payment-config/stripe', [SystemSettingsController::class,'setStripePaymentConfig']);
+        Route::get('payment-config/stripe',[SystemSettingsController::class,'getStripePaymentConfig']);
+        /* ------------------------------------------------------------- */
+
 
         /* ------------------------ Activity Log  ------------------------------ */
         Route::apiResource('activity-log', ActivityLogController::class);

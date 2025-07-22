@@ -16,7 +16,7 @@ class ApiValidateMiddleware
 
     public function handle(Request $request, Closure $next)
     {
-        //todo: Add your validation logic here
+        //TODO: Add your validation logic here
 
         return $next($request);
     }

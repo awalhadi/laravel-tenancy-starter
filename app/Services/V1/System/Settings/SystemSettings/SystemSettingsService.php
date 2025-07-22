@@ -5,6 +5,7 @@ namespace App\Services\V1\System\Settings\SystemSettings;
 use App\Models\System\Setting;
 use App\Services\V1\BaseService;
 use App\Services\V1\Utils\FileUploadService;
+use App\Utils\GlobalConstant;
 
 class SystemSettingsService extends BaseService
 {
@@ -132,7 +133,6 @@ class SystemSettingsService extends BaseService
         } else {
             return false;
         }
-
     }
 
     public function addEmailConfig($data)
@@ -147,6 +147,32 @@ class SystemSettingsService extends BaseService
         } else {
             $response = $this->model->create([
                 'key' => 'email',
+                'value' => $data,
+            ]);
+        }
+        return $response;
+    }
+
+    public function addStripePaymentConfig(array $data)
+    {
+        $get_stripe = $this->model::where('key', 'stripe')->first();
+        //stripe_mode
+        $default_stripe_mode = env('APP_ENV') == 'production' ? GlobalConstant::PAYMENT_MODE_LIVE : GlobalConstant::PAYMENT_MODE_TEST;
+        $data['stripe_mode'] = $data['stripe_mode'] ?? $default_stripe_mode;
+        $data['currency'] = $data['currency'] ?? GlobalConstant::PAYMENT_CURRENCY_USD;
+
+        $data['stripe_key'] = $data['stripe_key'] ?? '';
+        $data['stripe_secret'] = $data['stripe_secret'] ?? '';
+        $data['stripe_webhook_url'] = $data['stripe_webhook_url'] ?? '';
+
+        if ($get_stripe) {
+            $response = tap($get_stripe)->update([
+                'key' => 'stripe',
+                'value' => $data,
+            ]);
+        } else {
+            $response = $this->model->create([
+                'key' => 'stripe',
                 'value' => $data,
             ]);
         }

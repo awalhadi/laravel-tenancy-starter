@@ -17,8 +17,6 @@ class GlobalConstant
     public const DEFAULT_TEXT_DIRECTION = 'ltr';
 
     public const DEFAULT_QUEUE = 'default';
-    public const WOOCOMMERCE_QUEUE = EComStore::STORE_TYPE_WOOCOMMERCE;
-    public const SHOPIFY_QUEUE = EComStore::STORE_TYPE_SHOPIFY;
 
     const MONTH = [
         '1' => 'Jan',
@@ -34,4 +32,9 @@ class GlobalConstant
         '11' => 'Nov',
         '12' => 'Dec',
     ];
+
+    // payment
+    public const PAYMENT_CURRENCY_USD = 'USD';
+    public const PAYMENT_MODE_TEST = 'test';
+    public const PAYMENT_MODE_LIVE = 'live';
 }

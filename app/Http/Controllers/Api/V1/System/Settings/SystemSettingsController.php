@@ -55,10 +55,9 @@ class SystemSettingsController extends Controller
         $response = $this->systemSettings->getItem('general_setting');
         if ($response) {
             return response()->success(__('Show General Setting'), $response);
-        }else{
+        } else {
             return response()->success(__('Show General Setting'), []);
         }
-
     }
 
     public function setApplicationEmail(Request $request)
@@ -95,8 +94,31 @@ class SystemSettingsController extends Controller
         }
     }
 
+    public function setStripePaymentConfig(Request $request)
+    {
+        $data = $request->validate([
+            'stripe_key'            => 'required',
+            'stripe_secret'         => 'required',
+            'stripe_webhook_url'    => 'required',
+            'stripe_mode'           => 'nullable|string|max:250',
+            'currency'              => 'nullable|string|max:250',
+        ]);
 
+        $response = $this->systemSettings->addStripePaymentConfig($data);
+        if ($response) {
+            return response()->success('Stripe Payment Config Add Successfully', $response);
+        } else {
+            return response()->error('Something is problem');
+        }
+    }
 
-
-
+    public function getStripePaymentConfig()
+    {
+        $response = $this->systemSettings->getItem('stripe');
+        if ($response) {
+            return response()->success('Show Stripe Payment Config', $response);
+        } else {
+            return response()->success('Show Stripe Payment Config', []);
+        }
+    }
 }

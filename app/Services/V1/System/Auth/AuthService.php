@@ -45,7 +45,7 @@ class AuthService extends BaseService
 
                 // Store user
                 $user = parent::storeOrUpdate($data);
-    
+
 
                 // remove the verification_token from $user object
                 unset($user->verification_token);
@@ -72,7 +72,7 @@ class AuthService extends BaseService
 
 
                 tenancy()->initialize($user->tenant);
-//                Create tenant From System admin
+                // Create tenant From System admin
                 Mail::to($data['email'])->send(new EmailVerification($data));
                 tenancy()->end();
 
