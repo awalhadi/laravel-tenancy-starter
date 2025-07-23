@@ -179,4 +179,27 @@ class SystemSettingsService extends BaseService
         $response = $stripe->value;
         return $response;
     }
+
+    public function addFinancialConfig($data)
+    {
+        $get_financial                   = $this->model::where('key', 'financial')->first();
+        $data_to_save['tax_rate']        = (float) $data['tax_rate'] ?? 0;
+        $data_to_save['tax_type']        = $data['tax_type'] ?? 'fixed';
+        $data_to_save['system_fee']      = (float) $data['system_fee'] ?? 0;
+        $data_to_save['system_fee_type'] = $data['system_fee_type'] ?? 'fixed';
+        $data_to_save['currency']        = $data['currency'] ?? 'USD';
+
+        if($get_financial){
+            $response = tap($get_financial)->update([
+                'key'   => 'financial',
+                'value' => $data_to_save,
+            ]);
+        } else {
+            $response = $this->model->create([
+                'key'   => 'financial',
+                'value' => $data_to_save,
+            ]);
+        }
+        return $response->value;
+    }
 }

@@ -116,4 +116,66 @@ class SystemSettingsController extends Controller
             return response()->success('Show Stripe Payment Config', []);
         }
     }
+
+    // financial config
+    public function storeFinancialConfig(Request $request)
+    {
+        $data = $request->validate([
+            'currency' => 'required',
+            'tax_rate' => 'nullable|numeric',
+            'tax_type' => 'required_if:tax_rate,!=,null|string|in:percentage,fixed',
+            'system_fee' => 'nullable|numeric',
+            'system_fee_type' => 'required_if:system_fee,!=,null|string|in:percentage,fixed',
+        ]);
+
+        try {
+            $result = $this->systemSettings->addFinancialConfig($data);
+
+            if ($result) {
+                return response()->json([
+                    'message' => 'Financial Config added successfully.',
+                    'data' => $result,
+                ], 201);
+            }
+
+            return response()->json([
+                'message' => 'Unable to add Financial Config.',
+            ], 422);
+        } catch (\Throwable $e) {
+            \Log::error('Failed to add Financial Config', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'message' => 'An unexpected error occurred.',
+            ], 500);
+        }
+    }
+
+    public function getFinancialConfig()
+    {
+        try {
+            $response = $this->systemSettings->getItem('financial');
+            if ($response) {
+                    return response()->json([
+                        'message' => 'Financial Config fetched successfully.',
+                    'data' => $response,
+                ], 200);
+            } else {
+                return response()->json([
+                    'message' => 'No Financial Config found.',
+                ], 404);
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Failed to get Financial Config', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'message' => 'An unexpected error occurred.',
+            ], 500);
+        }
+    }
 }

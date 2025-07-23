@@ -84,6 +84,12 @@ Route::prefix('v1/system')->group(function () {
         /* ------------------------------------------------------------- */
 
 
+        /* ------------------------ System Financial config  ------------------------------ */
+        Route::post('financial-config/store', [SystemSettingsController::class,'storeFinancialConfig']);
+        Route::get('financial-config/get',[SystemSettingsController::class,'getFinancialConfig']);
+        /* ------------------------------------------------------------- */
+
+
         /* ------------------------ Activity Log  ------------------------------ */
         Route::apiResource('activity-log', ActivityLogController::class);
         /* ------------------------------------------------------------- */
