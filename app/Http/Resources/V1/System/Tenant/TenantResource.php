@@ -33,7 +33,6 @@ class TenantResource extends JsonResource
             'status'       => $this->deleted_at ? Tenant::STATUS_DISABLED : Tenant::STATUS_RUNNING,
             'created_at'   => $this->created_at,
             'created_date'   => Carbon::parse($this->created_at)->format('Y-m-d h:ia'),
-            'updated_at'   => $this->updated_at,
             'domains'      => $this->whenLoaded('domains'),
             'user'         => $this->whenLoaded('user', function () {
                 return new UserResource($this->user);

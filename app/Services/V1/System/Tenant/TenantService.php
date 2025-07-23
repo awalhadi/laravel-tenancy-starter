@@ -215,10 +215,10 @@ class TenantService extends BaseService
         try {
             if ($id) {
                 $tenant             = $this->get($id, ['user', 'domains']);
-                $request_domain     = str_replace('.' . env('APP_DOMAIN'), '', $data['domain']);
+                $request_domain     = str_replace('.' . env('APP_DOMAIN'), '', $data['subdomain']);
 
                 // Check the domain is already exists
-                if ($id != $data['domain'] && $this->model::find($request_domain)) {
+                if ($id != $data['subdomain'] && $this->model::find($request_domain)) {
                     throw new \Exception(trans('Domain already exists'), 422);
                 }
 

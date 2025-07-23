@@ -36,7 +36,6 @@ return Application::configure(basePath: dirname(__DIR__))
 //            'tenant.email'                  => \App\Http\Middleware\SetEmailSettingsMiddleware::class,
             'tenant.disabled'               => \App\Http\Middleware\CheckForDisabledMode::class,
             'api.validate'                  => \App\Http\Middleware\ApiValidateMiddleware::class,
-
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

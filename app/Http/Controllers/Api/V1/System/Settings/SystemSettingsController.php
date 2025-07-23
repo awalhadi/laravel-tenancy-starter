@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1\System\Settings;
 
-use App\Helpers\LogActivity;
-use App\Http\Controllers\Controller;
-use App\Services\V1\System\Settings\SystemSettings\SystemSettingsService;
 use Illuminate\Http\Request;
+use App\Services\V1\System\Settings\SystemSettings\SystemSettingsService;
+use App\Http\Requests\V1\System\Settings\Payment\StripeConfigRequest;
+use App\Http\Controllers\Controller;
+use App\Helpers\LogActivity;
 
 class SystemSettingsController extends Controller
 {
@@ -94,16 +95,10 @@ class SystemSettingsController extends Controller
         }
     }
 
-    public function setStripePaymentConfig(Request $request)
+    public function setStripePaymentConfig(StripeConfigRequest $request)
     {
-        $data = $request->validate([
-            'stripe_key'            => 'required',
-            'stripe_secret'         => 'required',
-            'stripe_webhook_url'    => 'required',
-            'stripe_mode'           => 'nullable|string|max:250',
-            'currency'              => 'nullable|string|max:250',
-        ]);
-
+        $data = $request->validated();
+        logActivity('Set Stripe Payment Config', $data);
         $response = $this->systemSettings->addStripePaymentConfig($data);
         if ($response) {
             return response()->success('Stripe Payment Config Add Successfully', $response);

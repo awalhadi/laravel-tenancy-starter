@@ -166,16 +166,17 @@ class SystemSettingsService extends BaseService
         $data['stripe_webhook_url'] = $data['stripe_webhook_url'] ?? '';
 
         if ($get_stripe) {
-            $response = tap($get_stripe)->update([
+            $stripe = tap($get_stripe)->update([
                 'key' => 'stripe',
                 'value' => $data,
             ]);
         } else {
-            $response = $this->model->create([
+            $stripe = $this->model->create([
                 'key' => 'stripe',
                 'value' => $data,
             ]);
         }
+        $response = $stripe->value;
         return $response;
     }
 }
