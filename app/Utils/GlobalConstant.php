@@ -37,4 +37,17 @@ class GlobalConstant
     public const PAYMENT_CURRENCY_USD = 'USD';
     public const PAYMENT_MODE_TEST = 'test';
     public const PAYMENT_MODE_LIVE = 'live';
+
+
+    // subscription
+    public const DEFAULT_CURRENCY = 'USD';
+    public const DEFAULT_DURATION_TYPE = 'monthly';
+    public const DEFAULT_DURATION_INTERVAL = 1;
+
+    // plan
+    public const PLAN_FEATURE_TYPE_TEXT = 'text';
+    public const PLAN_FEATURE_TYPE_NUMBER = 'number';
+    public const PLAN_FEATURE_TYPE_BOOLEAN = 'boolean';
+    public const PLAN_FEATURE_TYPE_DATETIME = 'datetime';
+    public const PLAN_FEATURE_TYPE_LIMIT = 'limit';
 }

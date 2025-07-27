@@ -2,13 +2,15 @@
 
 namespace App\Services\V1;
 
-use App\Utils\GlobalConstant;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Utils\GlobalConstant;
+use App\Services\V1\ServiceResponse;
 
-class BaseService
+abstract class BaseService
 {
     protected $model;
+
 
     public function __construct(Model $model)
     {
@@ -153,4 +155,68 @@ class BaseService
     {
         throw $e;
     }
+
+    public function toggleStatus(int|string $id): ServiceResponse
+    {
+        try {
+            $status = $this->model::query()->where('id', $id)->first()->status;
+            $statusToUpdate = $status == GlobalConstant::STATUS_ACTIVE ? GlobalConstant::STATUS_INACTIVE : GlobalConstant::STATUS_ACTIVE;
+            $this->model::query()->where('id', $id)->update(['status' => $statusToUpdate]);
+            return ServiceResponse::success('Status toggled successfully', $this->model::query()->where('id', $id)->first());
+        } catch (\Exception $e) {
+            return ServiceResponse::error('Status toggled failed', null, $e->getMessage());
+        }
+    }
+
+    // =========bulk action=========
+    public function bulkDelete(array $ids): ServiceResponse
+    {
+        try {
+            $this->model::query()->whereIn('id', $ids)->delete();
+            return ServiceResponse::success('Bulk deleted successfully');
+        } catch (\Exception $e) {
+            return ServiceResponse::error($e->getMessage(), null);
+        }
+    }
+
+    public function bulkForceDelete(array $ids): ServiceResponse
+    {
+        try{
+            $this->model::query()
+                ->onlyTrashed()
+                ->whereIn('id', $ids)
+                ->forceDelete();
+            return ServiceResponse::success('Bulk force deleted successfully');
+        }catch(\Exception $e){
+            return ServiceResponse::error($e->getMessage(), null);
+        }
+
+    }
+
+    public function bulkRestore(array $ids): ServiceResponse
+    {
+        try{
+            $this->model::query()
+                ->onlyTrashed()
+                ->whereIn('id', $ids)
+                ->restore();
+            return ServiceResponse::success('Bulk restored successfully');
+        }catch(\Exception $e){
+            return ServiceResponse::error($e->getMessage(), null);
+        }
+
+    }
+
+    public function bulkActionStatus(array $ids, $status): ServiceResponse
+    {
+        try{
+            $statusToUpdate = $status == GlobalConstant::STATUS_ACTIVE ? GlobalConstant::STATUS_ACTIVE : GlobalConstant::STATUS_INACTIVE;
+            $this->model::query()->whereIn('id', $ids)->update(['status' => $statusToUpdate]);
+            return ServiceResponse::success('Bulk status changed successfully');
+        }catch(\Exception $e){
+            return ServiceResponse::error($e->getMessage(), null);
+        }
+    }
+    // =========bulk action=========
+
 }

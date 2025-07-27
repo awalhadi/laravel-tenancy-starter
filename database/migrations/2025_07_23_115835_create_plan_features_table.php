@@ -14,12 +14,12 @@ return new class extends Migration
         Schema::create('plan_features', function (Blueprint $table) {
             $table->id();
             $table->foreignId('plan_id')->constrained('plans')->onDelete('cascade');
-            $table->string('feature_name');
-            $table->string('feature_value');
-            $table->string('feature_description')->nullable();
-            $table->string('feature_type')->default('text')->comment('text, number, boolean, datetime, limit');
-            $table->string('feature_status')->default('active')->comment('active, inactive');
-            $table->unsignedInteger('sort_order')->default(0);
+            $table->string('name');
+            $table->string('value');
+            $table->string('description')->nullable();
+            $table->string('type')->default('text')->comment('text, number, boolean, datetime, limit');
+            $table->string('status')->default('active')->comment('active, inactive');
+            $table->unsignedInteger('order')->default(0);
             $table->timestamps();
         });
     }

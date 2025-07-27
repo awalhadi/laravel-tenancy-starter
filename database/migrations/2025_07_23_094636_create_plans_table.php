@@ -20,7 +20,7 @@ return new class extends Migration
             $table->integer('trial_days')->nullable();
             $table->text('description')->nullable();
             $table->string('status')->default('active')->comment('active, inactive');
-            $table->unsignedInteger('sort_order')->default(0);
+            $table->unsignedInteger('order')->default(0);
             $table->timestamps();
             $table->softDeletes();
         });

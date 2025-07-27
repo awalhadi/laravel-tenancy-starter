@@ -1,13 +1,14 @@
 <?php
 
-use App\Http\Controllers\Api\V1\System\ActivityLog\ActivityLogController;
-use App\Http\Controllers\Api\V1\System\Auth\AuthController;
-use App\Http\Controllers\Api\V1\System\Roles\RolesController;
-use App\Http\Controllers\Api\V1\System\Settings\SystemSettingsController;
-use App\Http\Controllers\Api\V1\System\Tenant\TenantController;
-use App\Http\Controllers\Api\V1\System\User\UserController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Api\V1\System\User\UserController;
+use App\Http\Controllers\Api\V1\System\Tenant\TenantController;
+use App\Http\Controllers\Api\V1\System\Settings\SystemSettingsController;
+use App\Http\Controllers\Api\V1\System\Roles\RolesController;
+use App\Http\Controllers\Api\V1\System\Plan\PlanController;
+use App\Http\Controllers\Api\V1\System\Auth\AuthController;
+use App\Http\Controllers\Api\V1\System\ActivityLog\ActivityLogController;
 
 //Route::get('/user', function (Request $request) {
 //    return $request->user();
@@ -65,6 +66,17 @@ Route::prefix('v1/system')->group(function () {
         Route::post('tenants/{id}/forget-password-mail', [TenantController::class, 'forgetPasswordMail']);
 
         Route::apiResource('tenants', TenantController::class)->only(['index', 'store', 'show', 'destroy']);
+        /* ------------------------------------------------------------- */
+
+        /* ------------------------ Plan ------------------------------ */
+        Route::apiResource('plans', PlanController::class);
+        Route::post('plans/restore/{id}', [PlanController::class, 'restore']);
+        Route::delete('plans/force-delete/{id}', [PlanController::class, 'forceDelete']);
+        Route::post('plans/bulk-delete', [PlanController::class, 'bulkDelete']);
+        Route::post('plans/bulk-force-delete', [PlanController::class, 'bulkForceDelete']);
+        Route::post('plans/bulk-restore', [PlanController::class, 'bulkRestore']);
+        Route::post('plans/bulk-change-status', [PlanController::class, 'bulkChangeStatus']);
+        Route::post('plans/toggle-status/{id}', [PlanController::class, 'toggleStatus']);
         /* ------------------------------------------------------------- */
 
         /* ------------------------ System Settings ------------------------------ */
