@@ -2,16 +2,18 @@
 
 namespace App\Models\System;
 
-use App\Models\User;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Database\Eloquent\Relations\HasOneThrough;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Stancl\Tenancy\Database\Concerns\MaintenanceMode;
 use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
-use Stancl\Tenancy\Contracts\TenantWithDatabase;
-use Stancl\Tenancy\Database\Concerns\HasDatabase;
+use Stancl\Tenancy\Database\Concerns\MaintenanceMode;
 use Stancl\Tenancy\Database\Concerns\HasDomains;
+use Stancl\Tenancy\Database\Concerns\HasDatabase;
+use Stancl\Tenancy\Contracts\TenantWithDatabase;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\User;
 
 class Tenant extends BaseTenant implements TenantWithDatabase
 {
@@ -39,6 +41,26 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         return $this->belongsTo(User::class);
     }
 
+    // ============== relations ==================>
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscriptions::class);
+    }
+
+    public function activeSubscription(): HasOne
+    {
+        return $this->hasOne(Subscriptions::class)->active();
+    }
+    public function hasActiveSubscription(): bool
+    {
+        return $this->activeSubscription()->exists();
+    }
+    public function getCurrentPlan(): Plan
+    {
+        $subscription = $this->activeSubscription()->first();
+        return $subscription ? $subscription->plan : null;
+    }
+    // ============== end relations ===============>
 
 
 }

@@ -2,10 +2,12 @@
 
 namespace App\Models\System;
 
+use App\Traits\Models\PlanPriceTrait;
 use Illuminate\Database\Eloquent\Model;
 
 class PlanPrice extends Model
 {
+    use PlanPriceTrait;
     // ========== fillable ==========>
     protected $fillable = [
         'plan_id',
@@ -17,6 +19,12 @@ class PlanPrice extends Model
         'status',
         'order',
     ];
+
+    // ========== constants ==========>
+    const DURATION_TYPE_DAYS = 'days';
+    const DURATION_TYPE_MONTHS = 'months';
+    const DURATION_TYPE_YEARS = 'years';
+    // ========== end constants ==========>
 
     // ========== cast ==========>
         protected $casts = [
@@ -34,4 +42,7 @@ class PlanPrice extends Model
     {
         return $this->belongsTo(Plan::class);
     }
+    // ========== end relations ==========>
+
+
 }

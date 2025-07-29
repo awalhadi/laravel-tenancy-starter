@@ -44,6 +44,7 @@ class PlanController extends Controller
 
     public function store(PlanRequest $request): JsonResponse
     {
+        $request->validated();
         // Check Permissions
         if (auth()->user()->user_type === User::SYSTEM_USER) {
             checkPermission('Create Plan');

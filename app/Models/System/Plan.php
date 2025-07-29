@@ -2,8 +2,9 @@
 
 namespace App\Models\System;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Model;
+use App\Utils\GlobalConstant;
 use App\Models\System\PlanFeature;
 
 class Plan extends Model
@@ -29,5 +30,13 @@ class Plan extends Model
         return $this->hasMany(PlanPrice::class);
     }
     // =========end relations ==========>
+
+    // =================== scopes ===================>
+    public function scopeActive($query)
+    {
+        return $query->where('status', GlobalConstant::STATUS_ACTIVE);
+    }
+    // =================== end scopes ===================>
+
 
 }

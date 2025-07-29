@@ -3,6 +3,7 @@
 namespace App\Models\System;
 
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class PlanFeature extends Model
 {
@@ -29,4 +30,22 @@ class PlanFeature extends Model
         return $this->belongsTo(Plan::class);
     }
     // =========end relations ==========>
+
+    // ============ custom methods ============>
+    public function getValueAsBoolean(): bool
+    {
+        return in_array(strtolower($this->value), ['true', '1', 'yes', 'on']);
+    }
+
+    public function getValueAsInteger(): int
+    {
+        return (int) $this->value;
+    }
+
+    public function getValueAsDate(): Carbon
+    {
+        return Carbon::parse($this->value);
+    }
+    // ============ end custom methods ============>
+
 }
