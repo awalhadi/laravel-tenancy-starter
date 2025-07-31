@@ -11,6 +11,7 @@ class GlobalConstant
     // Const
     public const STATUS_ACTIVE = 'active';
     public const STATUS_INACTIVE = 'inactive';
+    public const STATUS_DRAFT = 'draft';
 
     public const VALIDATION_ERROR_MESSAGE = 'Validation Error';
 

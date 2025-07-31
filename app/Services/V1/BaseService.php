@@ -161,6 +161,9 @@ class BaseService
         try {
             $status = $this->model::query()->where('id', $id)->first()->status;
             $statusToUpdate = $status == GlobalConstant::STATUS_ACTIVE ? GlobalConstant::STATUS_INACTIVE : GlobalConstant::STATUS_ACTIVE;
+            if(request()->has('status')){
+                $statusToUpdate = request()->status;
+            }
             $this->model::query()->where('id', $id)->update(['status' => $statusToUpdate]);
             return ServiceResponse::success('Status toggled successfully', $this->model::query()->where('id', $id)->first());
         } catch (\Exception $e) {

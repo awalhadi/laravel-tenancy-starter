@@ -44,8 +44,6 @@ class CategoryController extends Controller
         return response()->success($response->getMessage(), CategoryResource::make($response->getData()));
     }
 
-    // show
-
     // update
     public function update(CategoryRequest $request, $id)
     {
@@ -57,20 +55,4 @@ class CategoryController extends Controller
         }
         return response()->success($response->getMessage(), CategoryResource::make($response->getData()));
     }
-
-    // delete
-
-    // force delete
-
-    // toggle status
-
-    // bulk delete
-
-    // bulk force delete
-
-    // bulk status change
-
-    // restore
-
-    // bulk restore
 }

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\Tenant\SetEmailSettingsMiddleware;
 use App\Http\Middleware\CheckForDisabledMode;
 use App\Http\Controllers\Api\V1\Tenant\User\UserController;
+use App\Http\Controllers\Api\V1\Tenant\Tax\TaxController;
 use App\Http\Controllers\Api\V1\Tenant\Roles\RolesController;
 use App\Http\Controllers\Api\V1\Tenant\Customer\CustomerController;
 use App\Http\Controllers\Api\V1\Tenant\Common\StateController;
@@ -97,6 +98,15 @@ Route::middleware([
             Route::post('categories/bulk-restore', [CategoryController::class, 'bulkRestore']);
             Route::post('categories/bulk-change-status', [CategoryController::class, 'bulkChangeStatus']);
             Route::post('categories/toggle-status/{id}', [CategoryController::class, 'toggleStatus']);
+            /* ------------------------ Category ------------------------------ */
+
+
+            /* ------------------------ Category ------------------------------ */
+            Route::resource('taxes', TaxController::class);
+            // get slug for Category
+            Route::post('taxes/bulk-delete', [TaxController::class, 'bulkDelete']);
+            Route::post('taxes/bulk-change-status', [TaxController::class, 'bulkChangeStatus']);
+            Route::post('taxes/toggle-status/{id}', [TaxController::class, 'toggleStatus']);
             /* ------------------------ Category ------------------------------ */
 
             // download csv/excel

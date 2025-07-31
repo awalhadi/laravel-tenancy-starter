@@ -100,19 +100,27 @@ trait HasCrudActions
 
     public function destroy(int|string $id): JsonResponse
     {
-         // Check Permissions
-        $this->checkPermission('Delete');
-        $this->baseService->delete($id);
-        return response()->success(__("{$this->modelName} deleted successfully"));
+        try{
+            // Check Permissions
+           $this->checkPermission('Delete');
+           $this->baseService->delete($id);
+           return response()->success(__("{$this->modelName} deleted successfully"));
+        }catch(\Exception $e){
+            return response()->error($e->getMessage());
+        }
     }
 
     // force delete plan
     public function forceDelete($id): JsonResponse
     {
-        // Check Permissions
-        $this->checkPermission('Force Delete');
-        $this->baseService->forceDelete($id);
-        return response()->success(__("{$this->modelName} force deleted successfully"));
+        try{
+            // Check Permissions
+            $this->checkPermission('Force Delete');
+            $this->baseService->forceDelete($id);
+            return response()->success(__("{$this->modelName} force deleted successfully"));
+        }catch(\Exception $e){
+            return response()->error($e->getMessage());
+        }
     }
 
     // restore plan
