@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Api\V1\Tenant\Common\CityController;
-use App\Http\Controllers\Api\V1\Tenant\Common\CountryController;
-use App\Http\Controllers\Api\V1\Tenant\Common\StateController;
-use App\Http\Controllers\Api\V1\Tenant\Customer\CustomerController;
-use App\Http\Controllers\Api\V1\Tenant\Roles\RolesController;
-use App\Http\Controllers\Api\V1\Tenant\User\UserController;
-use App\Http\Middleware\CheckForDisabledMode;
-use App\Http\Middleware\Tenant\SetEmailSettingsMiddleware;
-use Illuminate\Support\Facades\Route;
-use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
+use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
+use Illuminate\Support\Facades\Route;
+use App\Http\Middleware\Tenant\SetEmailSettingsMiddleware;
+use App\Http\Middleware\CheckForDisabledMode;
+use App\Http\Controllers\Api\V1\Tenant\User\UserController;
+use App\Http\Controllers\Api\V1\Tenant\Roles\RolesController;
+use App\Http\Controllers\Api\V1\Tenant\Customer\CustomerController;
+use App\Http\Controllers\Api\V1\Tenant\Common\StateController;
+use App\Http\Controllers\Api\V1\Tenant\Common\CountryController;
+use App\Http\Controllers\Api\V1\Tenant\Common\CityController;
+use App\Http\Controllers\Api\V1\Tenant\Category\CategoryController;
 use App\Http\Controllers\Api\V1\Tenant\Auth\AuthController;
 
 //Tenant API Routes
@@ -84,6 +85,19 @@ Route::middleware([
             Route::get('/customers/trashed', [CustomerController::class, 'getAllTrashed']);
             Route::put('/customers/trashed/{ids}/restore', [CustomerController::class, 'restore']);
             Route::delete('/customers/trashed/{ids}/force-delete', [CustomerController::class, 'forceDelete']);
+
+            /* ------------------------ Category ------------------------------ */
+            Route::resource('categories', CategoryController::class);
+            // get slug for Category
+            Route::post('/categories/get-slug', [CategoryController::class, 'getSlugForModel']);
+            Route::post('categories/restore/{id}', [CategoryController::class, 'restore']);
+            Route::delete('categories/force-delete/{id}', [CategoryController::class, 'forceDelete']);
+            Route::post('categories/bulk-delete', [CategoryController::class, 'bulkDelete']);
+            Route::post('categories/bulk-force-delete', [CategoryController::class, 'bulkForceDelete']);
+            Route::post('categories/bulk-restore', [CategoryController::class, 'bulkRestore']);
+            Route::post('categories/bulk-change-status', [CategoryController::class, 'bulkChangeStatus']);
+            Route::post('categories/toggle-status/{id}', [CategoryController::class, 'toggleStatus']);
+            /* ------------------------ Category ------------------------------ */
 
             // download csv/excel
             Route::post('/customers/{type}/download', [CustomerController::class, 'downloadCsvExcel']);

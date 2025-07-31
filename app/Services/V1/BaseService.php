@@ -7,7 +7,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use App\Utils\GlobalConstant;
 use App\Services\V1\ServiceResponse;
 
-abstract class BaseService
+class BaseService
 {
     protected $model;
 
@@ -164,7 +164,7 @@ abstract class BaseService
             $this->model::query()->where('id', $id)->update(['status' => $statusToUpdate]);
             return ServiceResponse::success('Status toggled successfully', $this->model::query()->where('id', $id)->first());
         } catch (\Exception $e) {
-            return ServiceResponse::error('Status toggled failed', null, $e->getMessage());
+            return ServiceResponse::error('Status toggled failed', null);
         }
     }
 
