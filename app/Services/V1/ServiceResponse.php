@@ -5,12 +5,14 @@ namespace App\Services\V1;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use App\Traits\Responses\ApiResponse;
 
 /**
  * Standardized service response class for consistent API responses
  */
 final class ServiceResponse
 {
+    use ApiResponse;
     public function __construct(
         public readonly bool $success,
         public readonly string $message,
@@ -203,5 +205,11 @@ final class ServiceResponse
     public function getStatusCode(): int
     {
         return $this->statusCode;
+    }
+
+    // response to json
+    public function toJson()
+    {
+        return $this->responseHandler($this);
     }
 }

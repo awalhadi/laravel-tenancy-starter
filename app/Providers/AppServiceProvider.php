@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\Response;
-use Illuminate\Support\ServiceProvider;
+
 use Laravel\Passport\Passport;
+use Illuminate\Support\ServiceProvider;
+use App\Http\Exceptions\CustomApiExceptionHandler;
+use Illuminate\Contracts\Debug\ExceptionHandler as ExceptionHandlerContract;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -14,7 +16,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // register the custom api exception handler
+        $this->app->singleton(ExceptionHandlerContract::class, CustomApiExceptionHandler::class);
     }
 
     /**
@@ -23,23 +26,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Passport::loadKeysFrom(storage_path());
-
-        // Response macro's
-        Response::macro('success', function ($message, $data = [], $status_code = 200) {
-            return response()->json([
-                'status'  => true,
-                'message' => $message,
-                'data'    => $data,
-            ], $status_code);
-        });
-
-        Response::macro('error', function ($message, $data = [], $status_code = 400) {
-            return response()->json([
-                'status'  => false,
-                'message' => $message,
-                'data'    => $data,
-            ], $status_code);
-        });
 
     }
 }

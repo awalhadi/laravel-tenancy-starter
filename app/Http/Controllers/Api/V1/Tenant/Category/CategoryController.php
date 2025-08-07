@@ -38,10 +38,7 @@ class CategoryController extends Controller
         $request->validated();
         $this->checkPermission('Create');
         $response = $this->categoryService->updateOrCreate($request);
-        if(!$response->isSuccessful()){
-            return response()->error($response->getMessage());
-        }
-        return response()->success($response->getMessage(), CategoryResource::make($response->getData()));
+        return $this->responseHandler($response);
     }
 
     // update
@@ -50,9 +47,6 @@ class CategoryController extends Controller
         $request->validated();
         $this->checkPermission('Update');
         $response = $this->categoryService->updateOrCreate($request, $id);
-        if(!$response->isSuccessful()){
-            return response()->error($response->getMessage());
-        }
-        return response()->success($response->getMessage(), CategoryResource::make($response->getData()));
+        return $this->responseHandler($response);
     }
 }
