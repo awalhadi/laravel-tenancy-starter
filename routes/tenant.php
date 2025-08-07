@@ -50,6 +50,9 @@ Route::middleware([
             Route::post('send-reset-password-link', [AuthController::class, 'sendResetPasswordLink']);
             Route::post('reset-password', [AuthController::class, 'resetPassword'])->name('reset.password');
             Route::post('onetime-magic-login', [AuthController::class, 'oneTimeMagicLogin'])->name('onetime.magic.login');
+            
+            // Email verification
+            Route::post('send-verification-email', [AuthController::class, 'sendVerificationEmail']);
 
             Route::group(['middleware' => 'auth:api'], function () {
                 Route::get('logout', [AuthController::class, 'logout']);

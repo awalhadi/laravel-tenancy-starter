@@ -12,6 +12,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class AuthService extends BaseService
@@ -239,44 +240,115 @@ class AuthService extends BaseService
         }
     }
 
-    public function verifyEmail($id, $token)
+    /**
+     * Verify user email with id and token
+     * 
+     * @param int $id
+     * @param string $token
+     * @return bool
+     * @throws \Exception
+     */
+    public function verifyEmail($id, $token): bool
     {
-        tenancy()->central(
-            function ($tenant) use ($id, $token) {
-                $user = User::find($id);
+        try {
+            tenancy()->central(
+                function ($tenant) use ($id, $token) {
+                    $user = User::find($id);
 
-                if (!$user) {
-                    throw new \Exception('User not found.', 400);
-                } elseif ($user->email_verified_at) {
-                    throw new \Exception('Email already verified. Please login to continue.', 200);
-                } elseif($user->verification_token != $token) {
-                    throw new \Exception('Invalid verification token.', 400);
-                } else {
+                    if (!$user) {
+                        throw new \Exception('User not found.', 404);
+                    } 
+                    
+                    if ($user->email_verified_at) {
+                        throw new \Exception('Email already verified. Please login to continue.', 400);
+                    } 
+                    
+                    if($user->verification_token != $token) {
+                        throw new \Exception('Invalid verification token.', 400);
+                    }
+
+                    // Verify the email
                     $user->email_verified_at = now();
                     $user->verification_token = null;
                     $user->save();
 
-                    $systemEmailService = app(SystemEmailService::class);
-
-                    tenancy()->initialize($user->tenant);
-                    // get the tenant user
-                    $tenantUser = User::where('email', $user->email)->first();
-                    $tenantUser->email_verified_at = now();
-                    $tenantUser->save();
-                    $systemEmailService->tenantEmailVerified($user);
-
-                    // Send Email Successfully Register
-                    $tenant = $user->tenant;
-                    $data = $user->toArray();
-                    $data['company_name'] = $tenant->company_name;
-                    $systemEmailService->newTenantRegister($data);
-                    tenancy()->end();
-
+                    // Initialize tenant context to update tenant user
+                    if ($user->tenant) {
+                        tenancy()->initialize($user->tenant);
+                        
+                        // Update the tenant user as well
+                        $tenantUser = User::where('email', $user->email)->first();
+                        if ($tenantUser) {
+                            $tenantUser->email_verified_at = now();
+                            $tenantUser->save();
+                        }
+                        
+                        tenancy()->end();
+                    }
                 }
+            );
 
+            return true;
+            
+        } catch (\Exception $e) {
+            throw $e;
+        }
+    }
+
+    /**
+     * Send email verification link to user
+     * 
+     * @param User $user
+     * @return void
+     * @throws \Exception
+     */
+    public function sendVerificationEmail(User $user): void
+    {
+        try {
+            // Generate verification token if not exists
+            if (!$user->verification_token) {
+                $user->verification_token = Str::random(64);
+                $user->save();
             }
-        );
 
-        return true;
+            tenancy()->central(function ($tenant) use ($user) {
+                // Create verification link
+                $verificationLink = 'https://' . $tenant->id . '.' . env('TENANT_APP_URL') . '/verify-email/' . $user->id . '/' . $user->verification_token;
+
+                $data = [
+                    'user' => $user,
+                    'verification_link' => $verificationLink,
+                    'tenant' => $tenant,
+                    'company_name' => $tenant->company_name ?? 'Your Company'
+                ];
+
+                // Send verification email
+                Mail::to($user->email)->send(new \App\Mail\System\EmailVerification($data));
+            });
+
+        } catch (\Exception $e) {
+            throw new \Exception('Failed to send verification email: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Send verification email for newly registered user
+     * 
+     * @param User $user
+     * @return void
+     * @throws \Exception
+     */
+    public function sendVerificationEmailForNewUser(User $user): void
+    {
+        try {
+            // Always generate a new verification token for new users
+            $user->verification_token = Str::random(64);
+            $user->save();
+
+            $this->sendVerificationEmail($user);
+
+        } catch (\Exception $e) {
+            throw new \Exception('Failed to send verification email for new user: ' . $e->getMessage());
+        }
     }
 }

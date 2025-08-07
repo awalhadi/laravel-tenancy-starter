@@ -17,13 +17,12 @@ use App\Http\Resources\V1\Tenant\Auth\AccessTokenResource;
 
 class AuthController extends Controller
 {
-    public function __construct(private AuthService $authService, private UserService $userService)
-    {
-    }
+    public function __construct(private AuthService $authService, private UserService $userService) {}
 
-    public function updateFirstLogin(Request $request){
-        $response=$this->authService->updateFirstLogin();
-        return response()->success('First Login Update Successfully',$response);
+    public function updateFirstLogin(Request $request)
+    {
+        $response = $this->authService->updateFirstLogin();
+        return response()->success('First Login Update Successfully', $response);
     }
 
     /**
@@ -34,7 +33,7 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): JsonResponse
     {
-      
+
         $response = $this->authService->login($request->validated());
 
         $this->userService->updateOtp(reset: true);
@@ -85,7 +84,7 @@ class AuthController extends Controller
     public function sendResetPasswordLink(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'email' => 'required|email|exists:'.User::class
+            'email' => 'required|email|exists:' . User::class
         ]);
 
         $this->authService->sendResetPasswordLink($data);
@@ -122,30 +121,99 @@ class AuthController extends Controller
         );
     }
 
-    public function verify(Request $request)
+    /**
+     * @route /api/v1/auth/process-email-verification
+     * @param Request $request
+     * @return JsonResponse
+     * @desc Verify user email with id and token
+     */
+    public function verify(Request $request): JsonResponse
     {
+        $request->validate([
+            'id' => 'required|integer',
+            'token' => 'required|string'
+        ]);
+
         $id = $request->id;
         $token = $request->token;
 
-        if (!$id || !$token) {
-            return response()->error('Invalid verification link', [], 400);
+        try {
+            if ($this->authService->verifyEmail($id, $token)) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Email verified successfully'
+                ]);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], $e->getCode() ?: 400);
         }
-        if ($this->authService->verifyEmail($id, $token)) {
-            return response()->success('Email verified successfully');
-        } else {
-            return response()->error('Invalid verification link');
-        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid verification link'
+        ], 400);
     }
 
-    public function resend()
+    /**
+     * @route /api/v1/auth/resend-verification-email
+     * @return JsonResponse
+     * @desc Resend email verification link
+     */
+    public function resend(): JsonResponse
     {
         $user = auth()->user();
 
-//        dd($user);
-//        if ($user->hasVerifiedEmail()) {
-//            return response()->error('Email already verified');
-//        }
-//        $user->sendEmailVerificationNotification();
-//        return response()->success('Email verification link sent');
+        if ($user->email_verified_at) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Email already verified'
+            ], 400);
+        }
+
+        $this->authService->sendVerificationEmail($user);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email verification link sent successfully'
+        ]);
+    }
+
+    /**
+     * @route /api/v1/auth/send-verification-email
+     * @param Request $request
+     * @return JsonResponse
+     * @desc Send email verification link to specified email
+     */
+    public function sendVerificationEmail(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email'
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User not found'
+            ], 404);
+        }
+
+        if ($user->email_verified_at) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Email already verified'
+            ], 400);
+        }
+
+        $this->authService->sendVerificationEmail($user);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email verification link sent successfully'
+        ]);
     }
 }
